@@ -274,20 +274,37 @@
     {
       "group_name": "Physics_Lab_A",
       "start_node": "LAB_A",
-      "count": 16,
-      "speed_factor": 1
+      "count": 14,
+      "speed_factor": 1,
+      "role": "standard"
+    },
+    {
+      "group_name": "Physics_Slow",
+      "start_node": "LAB_A",
+      "count": 2,
+      "speed_factor": 1,
+      "role": "slow_walker"
     },
     {
       "group_name": "Chem_Lab_B",
       "start_node": "LAB_B",
-      "count": 22,
-      "speed_factor": 0.95
+      "count": 20,
+      "speed_factor": 0.95,
+      "role": "standard"
+    },
+    {
+      "group_name": "Chem_Fire_Wardens",
+      "start_node": "LAB_B",
+      "count": 2,
+      "speed_factor": 1,
+      "role": "fire_warden"
     },
     {
       "group_name": "Bio_Lab_C",
       "start_node": "LAB_C",
       "count": 18,
-      "speed_factor": 1
+      "speed_factor": 1,
+      "role": "standard"
     }
   ],
   "hazard_events": [

@@ -1,4 +1,4 @@
-"""Pydantic data models for campus graphs, scenarios, events, and metrics."""
+"""Pydantic data models for campus graphs, scenarios, events, heterogeneous agents, and metrics."""
 
 from __future__ import annotations
 
@@ -7,7 +7,8 @@ from pydantic import BaseModel, Field, model_validator
 
 
 NodeType = Literal["room", "corridor", "stairs", "courtyard", "exit"]
-EdgeKind = Literal["corridor", "stairs", "walkway", "exit_gate"]
+EdgeKind = Literal["corridor", "stairs", "walkway", "exit_gate", "elevator"]
+AgentRole = Literal["standard", "mobility_impaired", "slow_walker", "fire_warden"]
 EventType = Literal["blockage", "hazard_smoke", "clear"]
 PlannerName = Literal[
     "shortest_path_baseline",
@@ -41,7 +42,7 @@ class NodeSpec(BaseModel):
 
 
 class EdgeSpec(BaseModel):
-    """An undirected traversable corridor, stairwell, walkway, or exit gate."""
+    """An undirected traversable corridor, stairwell, walkway, elevator, or exit gate."""
 
     id: str = Field(..., min_length=1)
     u: str = Field(..., min_length=1)
@@ -82,12 +83,16 @@ class HazardEventSpec(BaseModel):
 
 
 class AgentGroupSpec(BaseModel):
-    """Declarative specification for spawning evacuee agents at a node."""
+    """Declarative specification for spawning heterogeneous evacuee agents at a node."""
 
     group_name: str = Field(..., min_length=1)
     start_node: str = Field(..., min_length=1)
     count: int = Field(..., ge=1)
     speed_factor: float = Field(default=1.0, gt=0.2, le=2.0)
+    role: AgentRole = Field(
+        default="standard",
+        description="Agent role: standard | mobility_impaired (no stairs) | slow_walker | fire_warden (2-hop sweep)",
+    )
 
 
 class SensorConfig(BaseModel):
@@ -99,7 +104,7 @@ class SensorConfig(BaseModel):
 
 
 class SimulationConfig(BaseModel):
-    """Stochastic and timing parameters for a scenario."""
+    """Stochastic, fire-spread, and timing parameters for a scenario."""
 
     tick_seconds: float = Field(default=5.0, gt=0.0)
     max_ticks: int = Field(default=120, ge=10)
@@ -119,6 +124,22 @@ class SimulationConfig(BaseModel):
         gt=0.0,
         le=1.0,
         description="Posterior P(blocked) above which risk-aware planners treat an edge as likely blocked",
+    )
+    enable_dynamic_spread: bool = Field(
+        default=False,
+        description="Enable probabilistic tick-by-tick fire & smoke spread to adjacent corridors",
+    )
+    fire_spread_prob: float = Field(
+        default=0.08,
+        ge=0.0,
+        le=1.0,
+        description="Per-tick probability that a smoke-filled edge escalates to a hard fire blockage",
+    )
+    smoke_spread_prob: float = Field(
+        default=0.14,
+        ge=0.0,
+        le=1.0,
+        description="Per-tick probability that fire spreads smoke to an adjacent open edge",
     )
     sensor: SensorConfig = Field(default_factory=SensorConfig)
 
@@ -153,7 +174,6 @@ class ScenarioSpec(BaseModel):
             edge_ids.add(e.id)
             if e.u not in node_ids or e.v not in node_ids:
                 raise ValueError(f"Edge '{e.id}' references unknown node ({e.u}, {e.v})")
-            # Ensure base_travel_time is consistent with max_speed_mps for A* admissibility
             nu, nv = node_map[e.u], node_map[e.v]
             euclid = ((nu.x - nv.x) ** 2 + (nu.y - nv.y) ** 2) ** 0.5
             min_possible_time = euclid / self.config.max_speed_mps
@@ -196,3 +216,5 @@ class EvaluationMetrics(BaseModel):
     replan_success_rate_pct: float
     nodes_expanded: int
     planner_runtime_ms: float
+    rule_blocks_applied: int = 0
+    accessibility_compliance_pct: float = 100.0

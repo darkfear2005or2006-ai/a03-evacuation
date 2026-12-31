@@ -1,7 +1,7 @@
 {
   "name": "umt_main_campus",
   "title": "UMT Main Campus — Multi-Wing Fire & Smoke Evacuation",
-  "description": "26-node simulated university campus with 4 compass exits, 48 evacuees across 6 buildings, noisy hazard sensors, and cascading corridor blockages in the East/NE wings.",
+  "description": "26-node simulated university campus with 4 compass exits, 48 heterogeneous evacuees (standard, mobility-impaired, slow walkers, fire wardens), elevator lockout rule, noisy sensors, and cascading East/NE blockages.",
   "nodes": [
     {
       "id": "EXIT_N",
@@ -553,44 +553,95 @@
       "capacity": 4,
       "hazard_risk": 0.18,
       "kind": "corridor"
+    },
+    {
+      "id": "E_LIB_ELEV",
+      "u": "LIBRARY",
+      "v": "QUAD",
+      "distance": 48,
+      "base_travel_time": 32,
+      "capacity": 4,
+      "hazard_risk": 0.12,
+      "kind": "elevator"
     }
   ],
   "agent_groups": [
     {
       "group_name": "AI_Research_Lab",
       "start_node": "AI_LAB",
-      "count": 8,
-      "speed_factor": 1
+      "count": 6,
+      "speed_factor": 1,
+      "role": "standard"
+    },
+    {
+      "group_name": "AI_Lab_Accessible",
+      "start_node": "AI_LAB",
+      "count": 2,
+      "speed_factor": 1,
+      "role": "mobility_impaired"
     },
     {
       "group_name": "CS_101_Class",
       "start_node": "CS_101",
-      "count": 8,
-      "speed_factor": 1
+      "count": 7,
+      "speed_factor": 1,
+      "role": "standard"
+    },
+    {
+      "group_name": "CS_Fire_Warden",
+      "start_node": "CS_101",
+      "count": 1,
+      "speed_factor": 1,
+      "role": "fire_warden"
     },
     {
       "group_name": "Central_Library",
       "start_node": "LIBRARY",
-      "count": 10,
-      "speed_factor": 0.95
+      "count": 8,
+      "speed_factor": 0.95,
+      "role": "standard"
+    },
+    {
+      "group_name": "Library_Accessible",
+      "start_node": "LIBRARY",
+      "count": 2,
+      "speed_factor": 1,
+      "role": "mobility_impaired"
     },
     {
       "group_name": "Main_Auditorium",
       "start_node": "AUDITORIUM",
-      "count": 10,
-      "speed_factor": 0.95
+      "count": 8,
+      "speed_factor": 0.95,
+      "role": "standard"
+    },
+    {
+      "group_name": "Auditorium_Slow",
+      "start_node": "AUDITORIUM",
+      "count": 2,
+      "speed_factor": 1,
+      "role": "slow_walker"
     },
     {
       "group_name": "Campus_Cafeteria",
       "start_node": "CAFE",
-      "count": 6,
-      "speed_factor": 1.05
+      "count": 5,
+      "speed_factor": 1.05,
+      "role": "standard"
+    },
+    {
+      "group_name": "Cafe_Fire_Warden",
+      "start_node": "CAFE",
+      "count": 1,
+      "speed_factor": 1,
+      "role": "fire_warden"
     },
     {
       "group_name": "Robotics_Eng_Lab",
       "start_node": "ENG_LAB",
       "count": 6,
-      "speed_factor": 1
+      "speed_factor": 1,
+      "role": "standard"
     }
   ],
   "hazard_events": [
