@@ -1,0 +1,287 @@
+{
+  "name": "library_night_drill",
+  "title": "Night-Time Library & Hostel Fire Drill",
+  "description": "Late-night drill: students studying on two library floors and in the hostel common room. Smoke starts in the East Stairwell and escalates to a fire blockage, so first-floor readers must be rerouted via the West Stairwell while the ground-floor wheelchair user (no stairs) and the hostel group share the remaining exits. Starter scenario contributed by Malik Umar Awan.",
+  "nodes": [
+    {
+      "id": "LIB_GF_HALL",
+      "label": "Library Ground Floor Reading Hall",
+      "x": 40,
+      "y": 40,
+      "floor": 0,
+      "node_type": "room"
+    },
+    {
+      "id": "LIB_F1_STACKS",
+      "label": "Library First Floor Book Stacks",
+      "x": 40,
+      "y": 80,
+      "floor": 1,
+      "node_type": "room"
+    },
+    {
+      "id": "LIB_F1_CORR",
+      "label": "Library First Floor Corridor",
+      "x": 80,
+      "y": 80,
+      "floor": 1,
+      "node_type": "corridor"
+    },
+    {
+      "id": "LIB_STAIR_W",
+      "label": "Library West Stairwell",
+      "x": 10,
+      "y": 60,
+      "floor": 0,
+      "node_type": "stairs"
+    },
+    {
+      "id": "LIB_STAIR_E",
+      "label": "Library East Stairwell",
+      "x": 100,
+      "y": 60,
+      "floor": 0,
+      "node_type": "stairs"
+    },
+    {
+      "id": "LIB_LOBBY",
+      "label": "Library Main Lobby",
+      "x": 80,
+      "y": 40,
+      "floor": 0,
+      "node_type": "corridor"
+    },
+    {
+      "id": "HOSTEL_COMMON",
+      "label": "Hostel Common Room",
+      "x": 150,
+      "y": 40,
+      "floor": 0,
+      "node_type": "room"
+    },
+    {
+      "id": "NIGHT_COURT",
+      "label": "Night-Lit Courtyard",
+      "x": 120,
+      "y": 10,
+      "floor": 0,
+      "node_type": "courtyard"
+    },
+    {
+      "id": "EXIT_LIB_MAIN",
+      "label": "Library Main Exit",
+      "x": 80,
+      "y": 5,
+      "floor": 0,
+      "node_type": "exit",
+      "exit_capacity": 14
+    },
+    {
+      "id": "EXIT_LIB_WEST",
+      "label": "Library West Fire Exit",
+      "x": 5,
+      "y": 20,
+      "floor": 0,
+      "node_type": "exit",
+      "exit_capacity": 8
+    },
+    {
+      "id": "EXIT_HOSTEL",
+      "label": "Hostel Gate",
+      "x": 170,
+      "y": 5,
+      "floor": 0,
+      "node_type": "exit",
+      "exit_capacity": 12
+    }
+  ],
+  "edges": [
+    {
+      "id": "L_HALL_LOBBY",
+      "u": "LIB_GF_HALL",
+      "v": "LIB_LOBBY",
+      "distance": 40.0,
+      "base_travel_time": 30.8,
+      "capacity": 3,
+      "hazard_risk": 0.04,
+      "kind": "corridor"
+    },
+    {
+      "id": "L_HALL_STW",
+      "u": "LIB_GF_HALL",
+      "v": "LIB_STAIR_W",
+      "distance": 36.1,
+      "base_travel_time": 27.8,
+      "capacity": 2,
+      "hazard_risk": 0.05,
+      "kind": "corridor"
+    },
+    {
+      "id": "L_STW_F1",
+      "u": "LIB_STAIR_W",
+      "v": "LIB_F1_STACKS",
+      "distance": 44.1,
+      "base_travel_time": 49.0,
+      "capacity": 2,
+      "hazard_risk": 0.08,
+      "kind": "stairs"
+    },
+    {
+      "id": "L_F1_CORR",
+      "u": "LIB_F1_STACKS",
+      "v": "LIB_F1_CORR",
+      "distance": 40.0,
+      "base_travel_time": 30.8,
+      "capacity": 3,
+      "hazard_risk": 0.06,
+      "kind": "corridor"
+    },
+    {
+      "id": "L_CORR_STE",
+      "u": "LIB_F1_CORR",
+      "v": "LIB_STAIR_E",
+      "distance": 36.3,
+      "base_travel_time": 40.3,
+      "capacity": 2,
+      "hazard_risk": 0.08,
+      "kind": "stairs"
+    },
+    {
+      "id": "L_STE_LOBBY",
+      "u": "LIB_STAIR_E",
+      "v": "LIB_LOBBY",
+      "distance": 28.3,
+      "base_travel_time": 21.8,
+      "capacity": 3,
+      "hazard_risk": 0.05,
+      "kind": "corridor"
+    },
+    {
+      "id": "L_LOBBY_EXM",
+      "u": "LIB_LOBBY",
+      "v": "EXIT_LIB_MAIN",
+      "distance": 35.0,
+      "base_travel_time": 26.9,
+      "capacity": 4,
+      "hazard_risk": 0.03,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "L_STW_EXW",
+      "u": "LIB_STAIR_W",
+      "v": "EXIT_LIB_WEST",
+      "distance": 40.3,
+      "base_travel_time": 31.0,
+      "capacity": 2,
+      "hazard_risk": 0.04,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "L_LOBBY_CT",
+      "u": "LIB_LOBBY",
+      "v": "NIGHT_COURT",
+      "distance": 50.0,
+      "base_travel_time": 38.5,
+      "capacity": 4,
+      "hazard_risk": 0.04,
+      "kind": "walkway"
+    },
+    {
+      "id": "H_COMMON_CT",
+      "u": "HOSTEL_COMMON",
+      "v": "NIGHT_COURT",
+      "distance": 42.4,
+      "base_travel_time": 32.6,
+      "capacity": 3,
+      "hazard_risk": 0.04,
+      "kind": "walkway"
+    },
+    {
+      "id": "H_COMMON_EXH",
+      "u": "HOSTEL_COMMON",
+      "v": "EXIT_HOSTEL",
+      "distance": 40.3,
+      "base_travel_time": 31.0,
+      "capacity": 3,
+      "hazard_risk": 0.03,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "C_CT_EXH",
+      "u": "NIGHT_COURT",
+      "v": "EXIT_HOSTEL",
+      "distance": 50.2,
+      "base_travel_time": 38.6,
+      "capacity": 4,
+      "hazard_risk": 0.03,
+      "kind": "exit_gate"
+    }
+  ],
+  "agent_groups": [
+    {
+      "group_name": "GF_Readers",
+      "start_node": "LIB_GF_HALL",
+      "count": 10,
+      "speed_factor": 1.0,
+      "role": "standard"
+    },
+    {
+      "group_name": "F1_Stacks_Readers",
+      "start_node": "LIB_F1_STACKS",
+      "count": 8,
+      "speed_factor": 1.0,
+      "role": "standard"
+    },
+    {
+      "group_name": "GF_Accessible_Reader",
+      "start_node": "LIB_GF_HALL",
+      "count": 1,
+      "speed_factor": 0.78,
+      "role": "mobility_impaired"
+    },
+    {
+      "group_name": "Night_Librarian_Warden",
+      "start_node": "LIB_LOBBY",
+      "count": 1,
+      "speed_factor": 1.15,
+      "role": "fire_warden"
+    },
+    {
+      "group_name": "Hostel_Common_Room",
+      "start_node": "HOSTEL_COMMON",
+      "count": 12,
+      "speed_factor": 1.0,
+      "role": "standard"
+    },
+    {
+      "group_name": "Hostel_Slow_Walkers",
+      "start_node": "HOSTEL_COMMON",
+      "count": 2,
+      "speed_factor": 0.72,
+      "role": "slow_walker"
+    }
+  ],
+  "hazard_events": [
+    {
+      "tick": 1,
+      "edge_id": "L_CORR_STE",
+      "event_type": "hazard_smoke",
+      "severity": 0.6,
+      "description": "Smoke detected in Library East Stairwell"
+    },
+    {
+      "tick": 3,
+      "edge_id": "L_CORR_STE",
+      "event_type": "blockage",
+      "severity": 1.0,
+      "description": "Fire blocks Library East Stairwell"
+    }
+  ],
+  "config": {
+    "tick_seconds": 5,
+    "max_ticks": 100,
+    "max_speed_mps": 2.0,
+    "travel_time_noise_std": 0.15,
+    "belief_block_threshold": 0.6
+  }
+}
