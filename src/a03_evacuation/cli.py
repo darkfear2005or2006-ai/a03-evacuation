@@ -13,6 +13,13 @@ from rich.table import Table
 from a03_evacuation.campus import CampusGraph, list_scenarios, load_scenario
 from a03_evacuation.csp_ortools import compare_csp_solvers
 from a03_evacuation.evaluation import evaluate_scenario
+from a03_evacuation.narrator import generate_briefing
+from a03_evacuation.reporting import (
+    build_html_report,
+    build_markdown_report,
+    metrics_to_csv,
+    metrics_to_json,
+)
 from a03_evacuation.search import compare_search_algorithms
 from a03_evacuation.simpy_engine import run_simpy_evacuation
 from a03_evacuation.simulator import ALL_PLANNERS, EvacuationSimulator
@@ -61,21 +68,18 @@ def validate(scenario: str | None) -> None:
 
 @main.command()
 @click.option("--scenario", default="umt_main_campus", show_default=True)
-@click.option(
-    "--planner",
-    type=click.Choice(ALL_PLANNERS),
-    default="hybrid_full",
-    show_default=True,
-)
+@click.option("--planner", type=click.Choice(ALL_PLANNERS), default="hybrid_full", show_default=True)
 @click.option("--seed", default=42, type=int, show_default=True)
 @click.option("--block", "blocked", multiple=True, help="Manual blocked edge ID (repeatable).")
 @click.option("--capacity-mult", default=1.0, type=float, show_default=True)
+@click.option("--dynamic-spread", is_flag=True, help="Enable probabilistic fire/smoke spread.")
 def run(
     scenario: str,
     planner: str,
     seed: int,
     blocked: tuple[str, ...],
     capacity_mult: float,
+    dynamic_spread: bool,
 ) -> None:
     """Run a single evacuation simulation and display detailed metrics & events."""
     sc = load_scenario(scenario)
@@ -85,22 +89,21 @@ def run(
         seed=seed,
         manual_blocked_edges=set(blocked),
         capacity_multiplier=capacity_mult,
+        enable_dynamic_spread=dynamic_spread if dynamic_spread else None,
     )
     res = sim.run()
     m = res.metrics
 
-    summary = (
-        "\n".join([
+    summary = "\n".join([
         f"Scenario: [bold]{sc.title}[/bold] ({sc.name})",
-        f"Planner: [cyan]{m.planner}[/cyan] | Seed: {m.seed}",
+        f"Planner: [cyan]{m.planner}[/cyan] | Seed: {m.seed} | Dynamic Fire Spread: {dynamic_spread}",
         f"Evacuated: [green]{m.evacuated_agents}/{m.total_agents}[/green] ({m.evacuation_rate_pct:.1f}%) | Trapped: {m.trapped_agents}",
         f"Completion Time: {m.completion_time_sec:.1f}s | Avg Travel: {m.avg_travel_time_sec:.1f}s | Max Travel: {m.max_travel_time_sec:.1f}s",
-        f"Congestion Waits: {m.congestion_wait_events} | Exit Cap Violations: {m.capacity_violations}",
-        f"Hazard Exposures: {m.hazard_exposures} | Blocked Encounters: {m.blocked_encounters}",
+        f"Congestion Waits: {m.congestion_wait_events} | Exit Cap Violations: {m.capacity_violations} | Accessibility Compliance: {m.accessibility_compliance_pct:.1f}%",
+        f"Hazard Exposures: {m.hazard_exposures} | Blocked Encounters: {m.blocked_encounters} | Rule Blocks Applied: {m.rule_blocks_applied}",
         f"Replans: {m.replans} (Success: {m.replan_success_rate_pct:.1f}%) | Nodes Expanded: {m.nodes_expanded} | Planner Time: {m.planner_runtime_ms:.2f}ms",
         f"Exit Arrivals: {res.exit_arrivals}",
     ])
-    )
     console.print(Panel(summary, title="Simulation Summary", expand=False))
 
     events = [ev for snap in res.snapshots for ev in snap.events]
@@ -108,6 +111,69 @@ def run(
         console.print("[bold]Key Dynamic Events:[/bold]")
         for ev in events[:12]:
             console.print(f"  - {ev}")
+
+
+@main.command()
+@click.option("--scenario", default="umt_main_campus", show_default=True)
+@click.option("--planner", type=click.Choice(ALL_PLANNERS), default="hybrid_full", show_default=True)
+@click.option("--agent", "agent_id", default=None, help="Agent ID to explain (default: first mobility-impaired or A000).")
+@click.option("--seed", default=42, type=int, show_default=True)
+def explain(scenario: str, planner: str, agent_id: str | None, seed: int) -> None:
+    """Explain WHY a specific agent's route was chosen via forward-chaining safety rules."""
+    sc = load_scenario(scenario)
+    res = EvacuationSimulator(sc, planner=planner, seed=seed).run()  # type: ignore[arg-type]
+    base_res = EvacuationSimulator(sc, planner="shortest_path_baseline", seed=seed).run()
+
+    if agent_id is None:
+        mi = [a.agent_id for a in res.agents if a.role == "mobility_impaired"]
+        agent_id = mi[0] if mi else res.agents[0].agent_id
+
+    exp = res.route_explanations.get(agent_id)
+    if exp is None:
+        raise click.ClickException(f"Agent '{agent_id}' not found in scenario '{scenario}'.")
+
+    console.print(Panel(exp.summary_text, title=f"Route Explanation: {exp.agent_id} ({exp.role})"))
+    if exp.fired_rules:
+        table = Table(title="Fired Forward-Chaining Safety Rules")
+        table.add_column("Rule ID", style="cyan")
+        table.add_column("Severity")
+        table.add_column("Target")
+        table.add_column("Explanation")
+        for fr in exp.fired_rules[:12]:
+            table.add_row(fr.rule_id, fr.severity, fr.target_id, fr.explanation)
+        console.print(table)
+
+    briefing = generate_briefing(res, baseline_res=base_res)
+    console.print(Panel(briefing.text, title=f"Plain-English Briefing ({briefing.mode})", subtitle=briefing.note))
+
+
+@main.command()
+@click.option("--scenario", default="umt_main_campus", show_default=True)
+@click.option("--planner", type=click.Choice(ALL_PLANNERS), default="hybrid_full", show_default=True)
+@click.option("--seed", default=42, type=int, show_default=True)
+@click.option("--format", "fmt", type=click.Choice(["html", "md", "csv", "json"]), default="html", show_default=True)
+@click.option("--output", type=click.Path(), required=True, help="Output file path.")
+def report(scenario: str, planner: str, seed: int, fmt: str, output: str) -> None:
+    """Export a run comparison report in HTML, Markdown, CSV, or JSON format."""
+    sc = load_scenario(scenario)
+    primary = EvacuationSimulator(sc, planner=planner, seed=seed).run()  # type: ignore[arg-type]
+    all_runs = [EvacuationSimulator(sc, planner=p, seed=seed).run() for p in ALL_PLANNERS]
+    all_metrics = [r.metrics for r in all_runs]
+    briefing = generate_briefing(primary, baseline_res=all_runs[0])
+
+    if fmt == "json":
+        content = metrics_to_json(all_metrics)
+    elif fmt == "csv":
+        content = metrics_to_csv(all_metrics)
+    elif fmt == "md":
+        content = build_markdown_report(primary, all_metrics, briefing.text)
+    else:
+        content = build_html_report(primary, all_metrics, briefing.text)
+
+    out_path = Path(output)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(content, encoding="utf-8")
+    console.print(f"[green]Exported {fmt.upper()} report to {out_path}[/green]")
 
 
 @main.command()
@@ -138,7 +204,6 @@ def evaluate(
         table.add_column("Waits", justify="right")
         table.add_column("Cap Viol", justify="right")
         table.add_column("Hazards", justify="right")
-        table.add_column("Blocked", justify="right")
         table.add_column("Replans", justify="right")
         table.add_column("Nodes", justify="right")
         table.add_column("ms", justify="right")
@@ -152,7 +217,6 @@ def evaluate(
                 f"{a.congestion_wait_events:.1f}",
                 f"{a.capacity_violations:.1f}",
                 f"{a.hazard_exposures:.1f}",
-                f"{a.blocked_encounters:.1f}",
                 f"{a.replans:.1f}",
                 f"{a.nodes_expanded:.0f}",
                 f"{a.planner_runtime_ms:.1f}",
