@@ -1,5 +1,7 @@
 # A03 — Multi-Agent Campus Emergency Routing Simulator
 
+**Live demo:** [a03-evacuation.streamlit.app](https://a03-evacuation.streamlit.app) (runs in the browser, nothing to install)
+
 > **University of Management and Technology (UMT) — School of Artificial Intelligence**
 > **Course:** Introduction to Artificial Intelligence (5th Semester) | **Complex Computing Problem (CCP)**
 > **Instructor:** Maryam Afzal | **Project Choice:** Tier A — A03
