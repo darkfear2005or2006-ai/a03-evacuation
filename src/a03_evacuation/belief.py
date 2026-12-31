@@ -156,7 +156,6 @@ class BayesianBeliefTracker:
                 p_alarm = self.fpr
             alarm = bool(rng.random() < p_alarm)
             alarms[eid] = alarm
-            # Update beliefs on all alarms, and softly on clear readings for non-hazardous edges
-            if alarm or is_hazardous or self.beliefs[eid] > 0.15:
-                self.update_from_sensor(eid, alarm, tick=tick)
+            # Symmetric Bayes' rule update on every sensor tick prevents false-positive drift
+            self.update_from_sensor(eid, alarm, tick=tick)
         return alarms
