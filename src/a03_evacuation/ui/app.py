@@ -283,7 +283,7 @@ def main() -> None:
         max_tick = max(0, len(res.snapshots) - 1)
         tick_idx = st.slider("Playback Tick", 0, max_tick, max_tick, key="tick_slider")
         fig = _build_campus_figure(campus, res, tick_idx)
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         col_ev, col_ex = st.columns([2, 1])
         with col_ev:
@@ -306,7 +306,7 @@ def main() -> None:
                 }
                 for eid in campus.exit_ids
             ]
-            st.dataframe(pd.DataFrame(exit_rows), hide_index=True, use_container_width=True)
+            st.dataframe(pd.DataFrame(exit_rows), hide_index=True, width="stretch")
 
     with tab_compare:
         st.subheader("Live Side-by-Side Comparison: All Planners vs Shortest-Path Baseline")
@@ -331,7 +331,7 @@ def main() -> None:
                 }
             )
         df_comp = pd.DataFrame(comp_rows)
-        st.dataframe(df_comp, hide_index=True, use_container_width=True)
+        st.dataframe(df_comp, hide_index=True, width="stretch")
 
         ch1, ch2 = st.columns(2)
         with ch1:
@@ -342,7 +342,7 @@ def main() -> None:
                 ]
             )
             fig_time.update_layout(title="Evacuation Time Comparison (Lower is Better)", barmode="group", height=360)
-            st.plotly_chart(fig_time, use_container_width=True)
+            st.plotly_chart(fig_time, width="stretch")
         with ch2:
             fig_risk = go.Figure(
                 data=[
@@ -352,7 +352,7 @@ def main() -> None:
                 ]
             )
             fig_risk.update_layout(title="Congestion, Capacity & Hazard Metrics (Lower is Better)", barmode="group", height=360)
-            st.plotly_chart(fig_risk, use_container_width=True)
+            st.plotly_chart(fig_risk, width="stretch")
 
     with tab_ai:
         st.subheader("1. Informed vs Uninformed Search (BFS, UCS, Greedy, A*)")
@@ -378,7 +378,7 @@ def main() -> None:
                 ]
             ),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
 
         st.subheader("2. CSP Capacity Allocation: Custom AC-3/Backtracking vs OR-Tools CP-SAT")
@@ -402,7 +402,7 @@ def main() -> None:
                 ]
             ),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
 
         st.subheader("3. MDP Value Iteration Convergence & Bayesian Edge Beliefs")
@@ -428,7 +428,7 @@ def main() -> None:
                 yaxis_type="log",
                 height=320,
             )
-            st.plotly_chart(fig_mdp, use_container_width=True)
+            st.plotly_chart(fig_mdp, width="stretch")
         with m_col2:
             top_beliefs = sorted(res.final_beliefs.items(), key=lambda kv: kv[1], reverse=True)[:10]
             st.dataframe(
@@ -443,7 +443,7 @@ def main() -> None:
                     ]
                 ),
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
             )
 
         st.subheader("4. SimPy Discrete-Event Queue Simulation (Continuous Time)")
@@ -467,7 +467,7 @@ def main() -> None:
                     "Exit Throughput": str(sr.exit_throughput),
                 }
             )
-        st.dataframe(pd.DataFrame(simpy_rows), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(simpy_rows), hide_index=True, width="stretch")
 
 
 if __name__ == "__main__":
