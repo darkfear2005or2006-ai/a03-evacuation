@@ -2,9 +2,20 @@
 
 **Live demo:** [a03-evacuation.streamlit.app](https://a03-evacuation.streamlit.app) (runs in the browser, nothing to install)
 
-> **University of Management and Technology (UMT) — School of Artificial Intelligence**
-> **Course:** Introduction to Artificial Intelligence (5th Semester) | **Complex Computing Problem (CCP)**
-> **Instructor:** Maryam Afzal | **Project Choice:** Tier A — A03
+| | |
+|---|---|
+| **University** | University of Management and Technology (UMT), Lahore — School of Artificial Intelligence |
+| **Course** | Artificial Intelligence — Complex Computing Problem (CCP) |
+| **Instructor** | Maryam Afzal |
+| **Project** | Tier A — A03: Multi-Agent Campus Emergency Routing Simulator |
+
+**Team**
+
+| Name | Student ID |
+|---|---|
+| Malik Umar Awan | F2024376083 |
+| Khizar Rehman | F2024376070 |
+| Muhammad Abdullah | F2024376099 |
 
 A **100% offline, zero-API-key** multi-agent campus emergency evacuation simulator that plans and dynamically adapts evacuation routes under **changing & spreading fire/smoke blockages**, **corridor & exit capacity limits**, **heterogeneous evacuee accessibility constraints**, and **uncertain travel times / noisy hazard sensors**. Includes a **Rich Click CLI**, an **interactive 5-tab Streamlit + Plotly Web UI** (with Play/Pause animation, Planner Race, Route Explainer, Scenario Editor, and one-click report exports), **Windows one-click launchers**, and **Streamlit Community Cloud** deployment support.
 
