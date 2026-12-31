@@ -136,4 +136,14 @@ Full tables across all 5 scenarios are in [docs/EVALUATION.md](docs/EVALUATION.m
 | **Khizar Rehman** | `F2024376070` | Custom AC-3/Backtracking CSP (`csp.py`), OR-Tools CP-SAT (`csp_ortools.py`), SimPy Queue Engine (`simpy_engine.py`), Report Export (`reporting.py`), Benchmarks (`docs/EVALUATION.md`). |
 | **Muhammad Abdullah** | `F2024376099` | Heterogeneous PEAS Agents (`agents.py`), Forward-Chaining Safety Rules (`rules.py`), Probabilistic Fire Spread (`hazard.py`), Bayesian Beliefs (`belief.py`), MDP Value Iteration (`mdp.py`), Offline Narrator (`narrator.py`), Simulator & Tests (`simulator.py`, `tests/`). |
 
+### Malik Umar Awan's Contribution (F2024376083)
+
+- **Campus graph, scenarios and validation:** `models.py`, `campus.py`, and the scenario files in `data/scenarios/`, including the new **`library_night_drill`** scenario (two-floor library plus hostel at night, with East Stairwell smoke escalating to a fire blockage, a wheelchair user, a librarian fire warden and slow walkers).
+- **Search:** BFS, UCS, Greedy Best-First and A* with an admissible time heuristic (`search.py`).
+- **Interfaces:** the `a03-evac` CLI (`cli.py`) and the Streamlit UI (`ui/app.py`, `streamlit_app.py`): animated playback, heatmaps, Planner Race, Scenario Editor and Demo Mode.
+- **Map legend:** `docs/MAP_LEGEND.md` documents every colour and symbol on the map.
+- **Setup:** the Windows and Linux one-click scripts and `docs/SETUP_WINDOWS.md`.
+
+Try the new scenario: `a03-evac run --scenario library_night_drill --planner hybrid_full --seed 42`
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the GitHub contribution workflow.
