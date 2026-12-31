@@ -1,0 +1,11 @@
+# Core & Explore dependencies (100% offline-capable, zero paid API keys)
+networkx==3.7
+simpy==4.1.2
+ortools==9.15.6755
+numpy==2.6.0
+pydantic==2.14.4
+click==8.5.1
+rich==15.0.0
+streamlit==1.69.0
+plotly==7.3.0
+pytest==9.2.0

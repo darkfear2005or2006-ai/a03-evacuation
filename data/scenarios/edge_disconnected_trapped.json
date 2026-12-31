@@ -1,0 +1,138 @@
+{
+  "name": "edge_disconnected_trapped",
+  "title": "Edge Case — Collapsed Corridor & Trapped Agents",
+  "description": "Tests graceful handling when a single-point-of-failure corridor collapses at tick 0, isolating Basement Lab evacuees while West Lecture Room evacuees evacuate cleanly without crashes.",
+  "nodes": [
+    {
+      "id": "EXIT_SAFE",
+      "label": "Safe West Exit",
+      "x": 0,
+      "y": 30,
+      "node_type": "exit",
+      "exit_capacity": 25
+    },
+    {
+      "id": "EXIT_ISO",
+      "label": "East Courtyard Exit",
+      "x": 100,
+      "y": 30,
+      "node_type": "exit",
+      "exit_capacity": 25
+    },
+    {
+      "id": "MAIN_HALL",
+      "label": "Main Hall",
+      "x": 35,
+      "y": 30,
+      "node_type": "corridor"
+    },
+    {
+      "id": "ROOM_SAFE",
+      "label": "West Lecture Room",
+      "x": 35,
+      "y": 60,
+      "node_type": "room"
+    },
+    {
+      "id": "BRIDGE",
+      "label": "Single Connecting Bridge",
+      "x": 65,
+      "y": 30,
+      "node_type": "corridor"
+    },
+    {
+      "id": "BASEMENT_LAB",
+      "label": "Isolated Basement Lab",
+      "x": 65,
+      "y": 65,
+      "node_type": "room"
+    }
+  ],
+  "edges": [
+    {
+      "id": "D_MH_EXS",
+      "u": "MAIN_HALL",
+      "v": "EXIT_SAFE",
+      "distance": 36.8,
+      "base_travel_time": 28.3,
+      "capacity": 6,
+      "hazard_risk": 0.03,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "D_RS_MH",
+      "u": "ROOM_SAFE",
+      "v": "MAIN_HALL",
+      "distance": 31.5,
+      "base_travel_time": 24.2,
+      "capacity": 5,
+      "hazard_risk": 0.04,
+      "kind": "corridor"
+    },
+    {
+      "id": "D_MH_BR",
+      "u": "MAIN_HALL",
+      "v": "BRIDGE",
+      "distance": 31.5,
+      "base_travel_time": 24.2,
+      "capacity": 4,
+      "hazard_risk": 0.15,
+      "kind": "corridor"
+    },
+    {
+      "id": "D_BR_EXI",
+      "u": "BRIDGE",
+      "v": "EXIT_ISO",
+      "distance": 36.8,
+      "base_travel_time": 28.3,
+      "capacity": 5,
+      "hazard_risk": 0.05,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "D_BL_BR",
+      "u": "BASEMENT_LAB",
+      "v": "BRIDGE",
+      "distance": 36.8,
+      "base_travel_time": 43.3,
+      "capacity": 3,
+      "hazard_risk": 0.3,
+      "kind": "stairs"
+    }
+  ],
+  "agent_groups": [
+    {
+      "group_name": "West_Lecture",
+      "start_node": "ROOM_SAFE",
+      "count": 10,
+      "speed_factor": 1
+    },
+    {
+      "group_name": "Isolated_Basement",
+      "start_node": "BASEMENT_LAB",
+      "count": 6,
+      "speed_factor": 1
+    }
+  ],
+  "hazard_events": [
+    {
+      "tick": 0,
+      "edge_id": "D_BL_BR",
+      "event_type": "blockage",
+      "severity": 1,
+      "description": "Basement stairwell collapses, isolating Basement Lab"
+    }
+  ],
+  "config": {
+    "tick_seconds": 5,
+    "max_ticks": 40,
+    "max_speed_mps": 2,
+    "travel_time_noise_std": 0.15,
+    "belief_block_threshold": 0.6,
+    "sensor": {
+      "true_positive_rate": 0.9,
+      "false_positive_rate": 0.05,
+      "spread_prior_bump": 0.1
+    }
+  }
+}

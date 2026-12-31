@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "a03-evacuation"
+version = "1.0.0"
+description = "A03 Multi-Agent Campus Emergency Routing Simulator (UMT School of AI — Intro to AI CCP)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    { name = "Malik Umar Awan (F2024376083)" },
+    { name = "Khizar Rehman (F2024376070)" },
+    { name = "Muhammad Abdullah (F2024376099)" },
+]
+dependencies = [
+    "networkx==3.7",
+    "simpy==4.1.2",
+    "ortools==9.15.6755",
+    "numpy==2.6.0",
+    "pydantic==2.14.4",
+    "click==8.5.1",
+    "rich==15.0.0",
+    "streamlit==1.69.0",
+    "plotly==7.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+a03-evac = "a03_evacuation.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

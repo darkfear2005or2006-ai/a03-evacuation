@@ -1,0 +1,328 @@
+{
+  "name": "science_complex_rush",
+  "title": "Science Complex Rush Hour — Stairwell Bottlenecks",
+  "description": "High-density 56-evacuee multi-floor evacuation with narrow capacity-3 stairwells, central chemical spill blockage, and competing exit capacities.",
+  "nodes": [
+    {
+      "id": "EX_LEFT",
+      "label": "West Plaza Exit",
+      "x": 0,
+      "y": 40,
+      "node_type": "exit",
+      "exit_capacity": 22
+    },
+    {
+      "id": "EX_RIGHT",
+      "label": "East Plaza Exit",
+      "x": 140,
+      "y": 40,
+      "node_type": "exit",
+      "exit_capacity": 22
+    },
+    {
+      "id": "EX_NORTH",
+      "label": "North Emergency Door",
+      "x": 70,
+      "y": 90,
+      "node_type": "exit",
+      "exit_capacity": 18
+    },
+    {
+      "id": "LAB_A",
+      "label": "Physics Lab A",
+      "x": 25,
+      "y": 75,
+      "floor": 2,
+      "node_type": "room"
+    },
+    {
+      "id": "LAB_B",
+      "label": "Chemistry Lab B",
+      "x": 70,
+      "y": 70,
+      "floor": 2,
+      "node_type": "room"
+    },
+    {
+      "id": "LAB_C",
+      "label": "Bioinformatics Lab C",
+      "x": 115,
+      "y": 75,
+      "floor": 2,
+      "node_type": "room"
+    },
+    {
+      "id": "ST_W",
+      "label": "West Narrow Stairs",
+      "x": 28,
+      "y": 50,
+      "floor": 1,
+      "node_type": "stairs"
+    },
+    {
+      "id": "ST_C",
+      "label": "Central Main Stairs",
+      "x": 70,
+      "y": 45,
+      "floor": 1,
+      "node_type": "stairs"
+    },
+    {
+      "id": "ST_E",
+      "label": "East Narrow Stairs",
+      "x": 112,
+      "y": 50,
+      "floor": 1,
+      "node_type": "stairs"
+    },
+    {
+      "id": "LOBBY_W",
+      "label": "West Ground Lobby",
+      "x": 30,
+      "y": 20,
+      "floor": 0,
+      "node_type": "corridor"
+    },
+    {
+      "id": "LOBBY_C",
+      "label": "Central Atrium",
+      "x": 70,
+      "y": 18,
+      "floor": 0,
+      "node_type": "courtyard"
+    },
+    {
+      "id": "LOBBY_E",
+      "label": "East Ground Lobby",
+      "x": 110,
+      "y": 20,
+      "floor": 0,
+      "node_type": "corridor"
+    },
+    {
+      "id": "FIRE_ESC_N",
+      "label": "North Fire Escape",
+      "x": 70,
+      "y": 82,
+      "floor": 1,
+      "node_type": "stairs"
+    }
+  ],
+  "edges": [
+    {
+      "id": "S_A_STW",
+      "u": "LAB_A",
+      "v": "ST_W",
+      "distance": 26.4,
+      "base_travel_time": 31.1,
+      "capacity": 3,
+      "hazard_risk": 0.08,
+      "kind": "stairs"
+    },
+    {
+      "id": "S_A_B",
+      "u": "LAB_A",
+      "v": "LAB_B",
+      "distance": 47.5,
+      "base_travel_time": 36.5,
+      "capacity": 4,
+      "hazard_risk": 0.06,
+      "kind": "corridor"
+    },
+    {
+      "id": "S_B_STC",
+      "u": "LAB_B",
+      "v": "ST_C",
+      "distance": 26.3,
+      "base_travel_time": 30.9,
+      "capacity": 3,
+      "hazard_risk": 0.25,
+      "kind": "stairs"
+    },
+    {
+      "id": "S_B_FEN",
+      "u": "LAB_B",
+      "v": "FIRE_ESC_N",
+      "distance": 12.6,
+      "base_travel_time": 14.8,
+      "capacity": 3,
+      "hazard_risk": 0.05,
+      "kind": "stairs"
+    },
+    {
+      "id": "S_FEN_EXN",
+      "u": "FIRE_ESC_N",
+      "v": "EX_NORTH",
+      "distance": 10,
+      "base_travel_time": 7.7,
+      "capacity": 4,
+      "hazard_risk": 0.03,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "S_B_C",
+      "u": "LAB_B",
+      "v": "LAB_C",
+      "distance": 47.5,
+      "base_travel_time": 36.5,
+      "capacity": 4,
+      "hazard_risk": 0.08,
+      "kind": "corridor"
+    },
+    {
+      "id": "S_C_STE",
+      "u": "LAB_C",
+      "v": "ST_E",
+      "distance": 26.4,
+      "base_travel_time": 31.1,
+      "capacity": 3,
+      "hazard_risk": 0.12,
+      "kind": "stairs"
+    },
+    {
+      "id": "S_STW_LW",
+      "u": "ST_W",
+      "v": "LOBBY_W",
+      "distance": 31.6,
+      "base_travel_time": 37.2,
+      "capacity": 3,
+      "hazard_risk": 0.06,
+      "kind": "stairs"
+    },
+    {
+      "id": "S_STC_LC",
+      "u": "ST_C",
+      "v": "LOBBY_C",
+      "distance": 28.4,
+      "base_travel_time": 33.4,
+      "capacity": 4,
+      "hazard_risk": 0.22,
+      "kind": "stairs"
+    },
+    {
+      "id": "S_STE_LE",
+      "u": "ST_E",
+      "v": "LOBBY_E",
+      "distance": 31.6,
+      "base_travel_time": 37.2,
+      "capacity": 3,
+      "hazard_risk": 0.1,
+      "kind": "stairs"
+    },
+    {
+      "id": "S_LW_LC",
+      "u": "LOBBY_W",
+      "v": "LOBBY_C",
+      "distance": 42.1,
+      "base_travel_time": 32.4,
+      "capacity": 5,
+      "hazard_risk": 0.05,
+      "kind": "corridor"
+    },
+    {
+      "id": "S_LC_LE",
+      "u": "LOBBY_C",
+      "v": "LOBBY_E",
+      "distance": 42.1,
+      "base_travel_time": 32.4,
+      "capacity": 5,
+      "hazard_risk": 0.05,
+      "kind": "corridor"
+    },
+    {
+      "id": "S_LW_EXL",
+      "u": "LOBBY_W",
+      "v": "EX_LEFT",
+      "distance": 37.9,
+      "base_travel_time": 29.2,
+      "capacity": 4,
+      "hazard_risk": 0.04,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "S_LE_EXR",
+      "u": "LOBBY_E",
+      "v": "EX_RIGHT",
+      "distance": 37.9,
+      "base_travel_time": 29.2,
+      "capacity": 4,
+      "hazard_risk": 0.04,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "S_STW_EXL",
+      "u": "ST_W",
+      "v": "EX_LEFT",
+      "distance": 31.2,
+      "base_travel_time": 20.8,
+      "capacity": 3,
+      "hazard_risk": 0.05,
+      "kind": "walkway"
+    },
+    {
+      "id": "S_STE_EXR",
+      "u": "ST_E",
+      "v": "EX_RIGHT",
+      "distance": 31.2,
+      "base_travel_time": 20.8,
+      "capacity": 3,
+      "hazard_risk": 0.05,
+      "kind": "walkway"
+    }
+  ],
+  "agent_groups": [
+    {
+      "group_name": "Physics_Lab_A",
+      "start_node": "LAB_A",
+      "count": 16,
+      "speed_factor": 1
+    },
+    {
+      "group_name": "Chem_Lab_B",
+      "start_node": "LAB_B",
+      "count": 22,
+      "speed_factor": 0.95
+    },
+    {
+      "group_name": "Bio_Lab_C",
+      "start_node": "LAB_C",
+      "count": 18,
+      "speed_factor": 1
+    }
+  ],
+  "hazard_events": [
+    {
+      "tick": 1,
+      "edge_id": "S_B_STC",
+      "event_type": "hazard_smoke",
+      "severity": 0.65,
+      "description": "Chemical fume alarm at Central Main Stairs"
+    },
+    {
+      "tick": 2,
+      "edge_id": "S_B_STC",
+      "event_type": "blockage",
+      "severity": 1,
+      "description": "Central Main Stairs sealed due to chemical spill"
+    },
+    {
+      "tick": 5,
+      "edge_id": "S_STE_LE",
+      "event_type": "hazard_smoke",
+      "severity": 0.5,
+      "description": "Smoke drifting into East Narrow Stairs"
+    }
+  ],
+  "config": {
+    "tick_seconds": 5,
+    "max_ticks": 100,
+    "max_speed_mps": 2,
+    "travel_time_noise_std": 0.25,
+    "belief_block_threshold": 0.58,
+    "sensor": {
+      "true_positive_rate": 0.86,
+      "false_positive_rate": 0.09,
+      "spread_prior_bump": 0.15
+    }
+  }
+}

@@ -1,0 +1,620 @@
+{
+  "name": "edge_east_wing_blocked",
+  "title": "Edge Case — All East Wing Approaches Blocked",
+  "description": "Stress test where every route into the East Parking Exit is blocked early in the evacuation, forcing full dynamic replanning and CSP reallocation to North, South, and West exits.",
+  "nodes": [
+    {
+      "id": "EXIT_N",
+      "label": "North Gate Exit",
+      "x": 80,
+      "y": 100,
+      "node_type": "exit",
+      "exit_capacity": 18
+    },
+    {
+      "id": "EXIT_S",
+      "label": "South Main Exit",
+      "x": 80,
+      "y": 0,
+      "node_type": "exit",
+      "exit_capacity": 18
+    },
+    {
+      "id": "EXIT_E",
+      "label": "East Parking Exit",
+      "x": 160,
+      "y": 50,
+      "node_type": "exit",
+      "exit_capacity": 16
+    },
+    {
+      "id": "EXIT_W",
+      "label": "West Sports Exit",
+      "x": 0,
+      "y": 50,
+      "node_type": "exit",
+      "exit_capacity": 16
+    },
+    {
+      "id": "QUAD",
+      "label": "Central Quad",
+      "x": 80,
+      "y": 50,
+      "node_type": "courtyard"
+    },
+    {
+      "id": "HALL_N",
+      "label": "North Concourse",
+      "x": 80,
+      "y": 78,
+      "node_type": "corridor"
+    },
+    {
+      "id": "HALL_S",
+      "label": "South Concourse",
+      "x": 80,
+      "y": 22,
+      "node_type": "corridor"
+    },
+    {
+      "id": "HALL_E",
+      "label": "East Gallery",
+      "x": 122,
+      "y": 50,
+      "node_type": "corridor"
+    },
+    {
+      "id": "HALL_W",
+      "label": "West Gallery",
+      "x": 38,
+      "y": 50,
+      "node_type": "corridor"
+    },
+    {
+      "id": "AI_LAB",
+      "label": "AI Research Lab",
+      "x": 24,
+      "y": 84,
+      "floor": 1,
+      "node_type": "room"
+    },
+    {
+      "id": "CS_101",
+      "label": "CS Lecture Hall 101",
+      "x": 52,
+      "y": 86,
+      "floor": 1,
+      "node_type": "room"
+    },
+    {
+      "id": "STAIR_NW",
+      "label": "NW Stairwell",
+      "x": 38,
+      "y": 72,
+      "floor": 0,
+      "node_type": "stairs"
+    },
+    {
+      "id": "LIBRARY",
+      "label": "Central Library",
+      "x": 112,
+      "y": 84,
+      "floor": 1,
+      "node_type": "room"
+    },
+    {
+      "id": "AUDITORIUM",
+      "label": "Main Auditorium",
+      "x": 142,
+      "y": 80,
+      "floor": 0,
+      "node_type": "room"
+    },
+    {
+      "id": "STAIR_NE",
+      "label": "NE Stairwell",
+      "x": 122,
+      "y": 72,
+      "floor": 0,
+      "node_type": "stairs"
+    },
+    {
+      "id": "CAFE",
+      "label": "Campus Cafeteria",
+      "x": 24,
+      "y": 18,
+      "floor": 0,
+      "node_type": "room"
+    },
+    {
+      "id": "STU_CTR",
+      "label": "Student Center",
+      "x": 52,
+      "y": 16,
+      "floor": 0,
+      "node_type": "room"
+    },
+    {
+      "id": "CORR_SW",
+      "label": "SW Connector",
+      "x": 38,
+      "y": 30,
+      "floor": 0,
+      "node_type": "corridor"
+    },
+    {
+      "id": "ENG_LAB",
+      "label": "Robotics & Eng Lab",
+      "x": 112,
+      "y": 18,
+      "floor": 1,
+      "node_type": "room"
+    },
+    {
+      "id": "ADMIN",
+      "label": "Admin Block",
+      "x": 142,
+      "y": 20,
+      "floor": 0,
+      "node_type": "room"
+    },
+    {
+      "id": "STAIR_SE",
+      "label": "SE Stairwell",
+      "x": 122,
+      "y": 30,
+      "floor": 0,
+      "node_type": "stairs"
+    },
+    {
+      "id": "BYPASS_NW",
+      "label": "NW Lawn Path",
+      "x": 14,
+      "y": 68,
+      "node_type": "courtyard"
+    },
+    {
+      "id": "BYPASS_NE",
+      "label": "NE Lawn Path",
+      "x": 146,
+      "y": 66,
+      "node_type": "courtyard"
+    },
+    {
+      "id": "BYPASS_SW",
+      "label": "SW Lawn Path",
+      "x": 14,
+      "y": 34,
+      "node_type": "courtyard"
+    },
+    {
+      "id": "BYPASS_SE",
+      "label": "SE Lawn Path",
+      "x": 146,
+      "y": 34,
+      "node_type": "courtyard"
+    },
+    {
+      "id": "BRIDGE_N",
+      "label": "North Skybridge",
+      "x": 96,
+      "y": 92,
+      "floor": 1,
+      "node_type": "corridor"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E_N_EXIT",
+      "u": "HALL_N",
+      "v": "EXIT_N",
+      "distance": 23.1,
+      "base_travel_time": 17.8,
+      "capacity": 6,
+      "hazard_risk": 0.04,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "E_S_EXIT",
+      "u": "HALL_S",
+      "v": "EXIT_S",
+      "distance": 23.1,
+      "base_travel_time": 17.8,
+      "capacity": 6,
+      "hazard_risk": 0.04,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "E_E_EXIT",
+      "u": "HALL_E",
+      "v": "EXIT_E",
+      "distance": 39.9,
+      "base_travel_time": 30.7,
+      "capacity": 5,
+      "hazard_risk": 0.08,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "E_W_EXIT",
+      "u": "HALL_W",
+      "v": "EXIT_W",
+      "distance": 39.9,
+      "base_travel_time": 30.7,
+      "capacity": 5,
+      "hazard_risk": 0.04,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "E_BR_N",
+      "u": "BRIDGE_N",
+      "v": "EXIT_N",
+      "distance": 18.8,
+      "base_travel_time": 12.5,
+      "capacity": 4,
+      "hazard_risk": 0.03,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_Q_N",
+      "u": "QUAD",
+      "v": "HALL_N",
+      "distance": 29.4,
+      "base_travel_time": 19.6,
+      "capacity": 6,
+      "hazard_risk": 0.06,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_Q_S",
+      "u": "QUAD",
+      "v": "HALL_S",
+      "distance": 29.4,
+      "base_travel_time": 19.6,
+      "capacity": 6,
+      "hazard_risk": 0.06,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_Q_E",
+      "u": "QUAD",
+      "v": "HALL_E",
+      "distance": 44.1,
+      "base_travel_time": 33.9,
+      "capacity": 5,
+      "hazard_risk": 0.14,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_Q_W",
+      "u": "QUAD",
+      "v": "HALL_W",
+      "distance": 44.1,
+      "base_travel_time": 33.9,
+      "capacity": 5,
+      "hazard_risk": 0.06,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_AI_ST",
+      "u": "AI_LAB",
+      "v": "STAIR_NW",
+      "distance": 19.4,
+      "base_travel_time": 22.8,
+      "capacity": 3,
+      "hazard_risk": 0.1,
+      "kind": "stairs"
+    },
+    {
+      "id": "E_CS_ST",
+      "u": "CS_101",
+      "v": "STAIR_NW",
+      "distance": 20.8,
+      "base_travel_time": 24.5,
+      "capacity": 4,
+      "hazard_risk": 0.06,
+      "kind": "stairs"
+    },
+    {
+      "id": "E_CS_HN",
+      "u": "CS_101",
+      "v": "HALL_N",
+      "distance": 30.6,
+      "base_travel_time": 23.5,
+      "capacity": 4,
+      "hazard_risk": 0.08,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_STNW_HW",
+      "u": "STAIR_NW",
+      "v": "HALL_W",
+      "distance": 23.1,
+      "base_travel_time": 17.8,
+      "capacity": 4,
+      "hazard_risk": 0.06,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_STNW_HN",
+      "u": "STAIR_NW",
+      "v": "HALL_N",
+      "distance": 44.5,
+      "base_travel_time": 34.2,
+      "capacity": 4,
+      "hazard_risk": 0.05,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_AI_BPNW",
+      "u": "AI_LAB",
+      "v": "BYPASS_NW",
+      "distance": 19.8,
+      "base_travel_time": 13.2,
+      "capacity": 3,
+      "hazard_risk": 0.03,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_BPNW_W",
+      "u": "BYPASS_NW",
+      "v": "EXIT_W",
+      "distance": 23.9,
+      "base_travel_time": 15.9,
+      "capacity": 4,
+      "hazard_risk": 0.03,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_LIB_ST",
+      "u": "LIBRARY",
+      "v": "STAIR_NE",
+      "distance": 16.4,
+      "base_travel_time": 19.3,
+      "capacity": 4,
+      "hazard_risk": 0.15,
+      "kind": "stairs"
+    },
+    {
+      "id": "E_LIB_BR",
+      "u": "LIBRARY",
+      "v": "BRIDGE_N",
+      "distance": 18.8,
+      "base_travel_time": 14.5,
+      "capacity": 4,
+      "hazard_risk": 0.04,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_LIB_HN",
+      "u": "LIBRARY",
+      "v": "HALL_N",
+      "distance": 34.2,
+      "base_travel_time": 26.3,
+      "capacity": 4,
+      "hazard_risk": 0.1,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_AUD_ST",
+      "u": "AUDITORIUM",
+      "v": "STAIR_NE",
+      "distance": 22.6,
+      "base_travel_time": 17.4,
+      "capacity": 4,
+      "hazard_risk": 0.18,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_AUD_BPNE",
+      "u": "AUDITORIUM",
+      "v": "BYPASS_NE",
+      "distance": 15.3,
+      "base_travel_time": 10.2,
+      "capacity": 4,
+      "hazard_risk": 0.05,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_BPNE_E",
+      "u": "BYPASS_NE",
+      "v": "EXIT_E",
+      "distance": 22.3,
+      "base_travel_time": 14.9,
+      "capacity": 4,
+      "hazard_risk": 0.06,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_STNE_HE",
+      "u": "STAIR_NE",
+      "v": "HALL_E",
+      "distance": 23.1,
+      "base_travel_time": 17.8,
+      "capacity": 4,
+      "hazard_risk": 0.22,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_CAFE_CSW",
+      "u": "CAFE",
+      "v": "CORR_SW",
+      "distance": 19.4,
+      "base_travel_time": 14.9,
+      "capacity": 4,
+      "hazard_risk": 0.16,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_STU_CSW",
+      "u": "STU_CTR",
+      "v": "CORR_SW",
+      "distance": 20.8,
+      "base_travel_time": 16,
+      "capacity": 4,
+      "hazard_risk": 0.06,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_STU_HS",
+      "u": "STU_CTR",
+      "v": "HALL_S",
+      "distance": 30.1,
+      "base_travel_time": 23.2,
+      "capacity": 4,
+      "hazard_risk": 0.06,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_CSW_HW",
+      "u": "CORR_SW",
+      "v": "HALL_W",
+      "distance": 21,
+      "base_travel_time": 16.2,
+      "capacity": 4,
+      "hazard_risk": 0.06,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_CAFE_BPSW",
+      "u": "CAFE",
+      "v": "BYPASS_SW",
+      "distance": 19.8,
+      "base_travel_time": 13.2,
+      "capacity": 3,
+      "hazard_risk": 0.04,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_BPSW_W",
+      "u": "BYPASS_SW",
+      "v": "EXIT_W",
+      "distance": 22.3,
+      "base_travel_time": 14.9,
+      "capacity": 4,
+      "hazard_risk": 0.03,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_ENG_ST",
+      "u": "ENG_LAB",
+      "v": "STAIR_SE",
+      "distance": 16.4,
+      "base_travel_time": 19.3,
+      "capacity": 3,
+      "hazard_risk": 0.2,
+      "kind": "stairs"
+    },
+    {
+      "id": "E_ENG_HS",
+      "u": "ENG_LAB",
+      "v": "HALL_S",
+      "distance": 33.9,
+      "base_travel_time": 26.1,
+      "capacity": 4,
+      "hazard_risk": 0.08,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_ADM_ST",
+      "u": "ADMIN",
+      "v": "STAIR_SE",
+      "distance": 23.5,
+      "base_travel_time": 18.1,
+      "capacity": 4,
+      "hazard_risk": 0.1,
+      "kind": "corridor"
+    },
+    {
+      "id": "E_ADM_BPSE",
+      "u": "ADMIN",
+      "v": "BYPASS_SE",
+      "distance": 15.3,
+      "base_travel_time": 10.2,
+      "capacity": 4,
+      "hazard_risk": 0.04,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_BPSE_E",
+      "u": "BYPASS_SE",
+      "v": "EXIT_E",
+      "distance": 22.3,
+      "base_travel_time": 14.9,
+      "capacity": 4,
+      "hazard_risk": 0.06,
+      "kind": "walkway"
+    },
+    {
+      "id": "E_STSE_HE",
+      "u": "STAIR_SE",
+      "v": "HALL_E",
+      "distance": 21,
+      "base_travel_time": 16.2,
+      "capacity": 4,
+      "hazard_risk": 0.18,
+      "kind": "corridor"
+    }
+  ],
+  "agent_groups": [
+    {
+      "group_name": "Auditorium_Crowd",
+      "start_node": "AUDITORIUM",
+      "count": 14,
+      "speed_factor": 1
+    },
+    {
+      "group_name": "Admin_Staff",
+      "start_node": "ADMIN",
+      "count": 10,
+      "speed_factor": 1
+    },
+    {
+      "group_name": "Library_Students",
+      "start_node": "LIBRARY",
+      "count": 10,
+      "speed_factor": 1
+    }
+  ],
+  "hazard_events": [
+    {
+      "tick": 1,
+      "edge_id": "E_E_EXIT",
+      "event_type": "blockage",
+      "severity": 1,
+      "description": "East Exit main gate blocked"
+    },
+    {
+      "tick": 1,
+      "edge_id": "E_BPNE_E",
+      "event_type": "blockage",
+      "severity": 1,
+      "description": "NE Lawn Path to East Exit blocked by fallen debris"
+    },
+    {
+      "tick": 1,
+      "edge_id": "E_BPSE_E",
+      "event_type": "blockage",
+      "severity": 1,
+      "description": "SE Lawn Path to East Exit blocked by fire truck staging"
+    },
+    {
+      "tick": 3,
+      "edge_id": "E_STNE_HE",
+      "event_type": "hazard_smoke",
+      "severity": 0.6,
+      "description": "Smoke in NE Stairwell corridor"
+    }
+  ],
+  "config": {
+    "tick_seconds": 5,
+    "max_ticks": 90,
+    "max_speed_mps": 2,
+    "travel_time_noise_std": 0.22,
+    "belief_block_threshold": 0.6,
+    "sensor": {
+      "true_positive_rate": 0.88,
+      "false_positive_rate": 0.08,
+      "spread_prior_bump": 0.14
+    }
+  }
+}

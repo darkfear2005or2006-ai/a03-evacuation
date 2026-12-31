@@ -1,0 +1,125 @@
+{
+  "name": "edge_over_capacity",
+  "title": "Edge Case — Over-Capacity Nearest Exit",
+  "description": "36 evacuees start directly above a narrow exit (edge capacity 2, exit capacity 10). Shortest-path baseline piles everyone into the narrow exit; CSP load-balances across all 3 exits.",
+  "nodes": [
+    {
+      "id": "EX_NEAR",
+      "label": "Small Side Exit (Cap 10)",
+      "x": 30,
+      "y": 10,
+      "node_type": "exit",
+      "exit_capacity": 10
+    },
+    {
+      "id": "EX_MID",
+      "label": "Main South Exit (Cap 16)",
+      "x": 70,
+      "y": 10,
+      "node_type": "exit",
+      "exit_capacity": 16
+    },
+    {
+      "id": "EX_FAR",
+      "label": "Wide North Exit (Cap 20)",
+      "x": 110,
+      "y": 10,
+      "node_type": "exit",
+      "exit_capacity": 20
+    },
+    {
+      "id": "HALL_CROWD",
+      "label": "Packed Convocation Hall",
+      "x": 30,
+      "y": 50,
+      "node_type": "room"
+    },
+    {
+      "id": "CORR_MID",
+      "label": "Central Corridor",
+      "x": 70,
+      "y": 50,
+      "node_type": "corridor"
+    },
+    {
+      "id": "CORR_FAR",
+      "label": "East Corridor",
+      "x": 110,
+      "y": 50,
+      "node_type": "corridor"
+    }
+  ],
+  "edges": [
+    {
+      "id": "C_H_EXN",
+      "u": "HALL_CROWD",
+      "v": "EX_NEAR",
+      "distance": 42,
+      "base_travel_time": 32.3,
+      "capacity": 2,
+      "hazard_risk": 0.05,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "C_H_CM",
+      "u": "HALL_CROWD",
+      "v": "CORR_MID",
+      "distance": 42,
+      "base_travel_time": 32.3,
+      "capacity": 5,
+      "hazard_risk": 0.04,
+      "kind": "corridor"
+    },
+    {
+      "id": "C_CM_EXM",
+      "u": "CORR_MID",
+      "v": "EX_MID",
+      "distance": 42,
+      "base_travel_time": 32.3,
+      "capacity": 4,
+      "hazard_risk": 0.04,
+      "kind": "exit_gate"
+    },
+    {
+      "id": "C_CM_CF",
+      "u": "CORR_MID",
+      "v": "CORR_FAR",
+      "distance": 42,
+      "base_travel_time": 32.3,
+      "capacity": 5,
+      "hazard_risk": 0.04,
+      "kind": "corridor"
+    },
+    {
+      "id": "C_CF_EXF",
+      "u": "CORR_FAR",
+      "v": "EX_FAR",
+      "distance": 42,
+      "base_travel_time": 32.3,
+      "capacity": 6,
+      "hazard_risk": 0.03,
+      "kind": "exit_gate"
+    }
+  ],
+  "agent_groups": [
+    {
+      "group_name": "Convocation_Hall",
+      "start_node": "HALL_CROWD",
+      "count": 36,
+      "speed_factor": 1
+    }
+  ],
+  "hazard_events": [],
+  "config": {
+    "tick_seconds": 5,
+    "max_ticks": 80,
+    "max_speed_mps": 2,
+    "travel_time_noise_std": 0.15,
+    "belief_block_threshold": 0.6,
+    "sensor": {
+      "true_positive_rate": 0.9,
+      "false_positive_rate": 0.05,
+      "spread_prior_bump": 0.1
+    }
+  }
+}
