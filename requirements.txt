@@ -1,8 +1,15 @@
-# Core & Explore dependencies (100% offline-capable, zero paid API keys)
-networkx==3.7
+# A03 Multi-Agent Campus Emergency Routing Simulator
+# 100% offline-capable, zero paid API keys.
+# Verified prebuilt win_amd64 / pure-Python wheels for Python 3.11, 3.12, and 3.13,
+# and compatible with Streamlit Community Cloud (Python 3.12 via .python-version).
+
+networkx==3.7; python_version >= "3.12"
+networkx==3.4.2; python_version < "3.12"
+numpy==2.6.0; python_version >= "3.12"
+numpy==2.2.6; python_version < "3.12"
+pandas==3.1.2
 simpy==4.1.2
 ortools==9.15.6755
-numpy==2.6.0
 pydantic==2.14.4
 click==8.5.1
 rich==15.0.0
