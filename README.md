@@ -4,23 +4,32 @@
 > **Course:** Introduction to Artificial Intelligence (5th Semester) | **Complex Computing Problem (CCP)**
 > **Instructor:** Maryam Afzal | **Project Choice:** Tier A — A03
 
-A **100% offline, zero-API-key** multi-agent campus emergency evacuation simulator that plans and dynamically adapts evacuation routes under **changing corridor blockages**, **corridor & exit capacity limits**, and **uncertain travel times / noisy hazard sensors**. Includes both a **Rich Click CLI** and an **interactive Streamlit + Plotly Web UI** designed for live demonstration and viva defense.
+A **100% offline, zero-API-key** multi-agent campus emergency evacuation simulator that plans and dynamically adapts evacuation routes under **changing & spreading fire/smoke blockages**, **corridor & exit capacity limits**, **heterogeneous evacuee accessibility constraints**, and **uncertain travel times / noisy hazard sensors**. Includes a **Rich Click CLI**, an **interactive 5-tab Streamlit + Plotly Web UI** (with Play/Pause animation, Planner Race, Route Explainer, Scenario Editor, and one-click report exports), **Windows one-click launchers**, and **Streamlit Community Cloud** deployment support.
 
 ---
 
-## 1. Problem Statement & Key Features
+## 1. Key Features
 
-During a campus emergency (fire, chemical spill, structural collapse), naive shortest-path routing fails in three critical ways:
-1. **Exit & Corridor Congestion:** Everyone rushes to the geometrically closest exit, causing severe bottlenecks and exit-capacity violations.
-2. **Dynamic Blockages:** Corridors and exit gates can close mid-evacuation, trapping or delaying evacuees who do not replan.
-3. **Uncertainty & Noisy Sensors:** Travel times fluctuate under panic/smoke, and fire/smoke sensors produce both false alarms and missed detections.
+### Core AI & Simulation
+- **6 Course AI Topics Integrated (5 Core Classical + 1 Optional Local LLM Component):**
+  1. **Agents & Environments / PEAS** (`agents.py`) — heterogeneous agents (`standard`, `mobility_impaired`, `slow_walker`, `fire_warden` with 2-hop hazard sweep).
+  2. **Uninformed & Informed Search** (`search.py`) — BFS, UCS, Greedy, and admissible/consistent A* with dynamic risk & congestion penalties.
+  3. **Constraint Satisfaction (CSP)** (`csp.py`, `csp_ortools.py`) — custom Backtracking + MRV + LCV + Forward Checking + AC-3 solver benchmarked against Google OR-Tools CP-SAT.
+  4. **Probabilistic Reasoning & MDPs** (`belief.py`, `mdp.py`) — symmetric Bayesian belief updates over noisy sensors + Finite MDP Value Iteration.
+  5. **Logic & Knowledge Representation** (`rules.py`) — forward-chaining Horn-clause safety rules (no elevators during fire, mobility-impaired avoid stairs, closed-exit detection) with human-readable **"Explain This Route"** justifications.
+  6. **Language Models as Components (Optional, Offline)** (`narrator.py`) — optional local Ollama narrator turning rule traces into plain-English briefings with automatic deterministic template fallback when Ollama is absent.
+- **Probabilistic Time-Evolving Fire & Smoke Spread** (`hazard.py`) — smoke drifts to adjacent corridors and escalates into fire blockages live while agents replan.
+- **5 Comparable Planners & 5 Validated Scenarios** (including 3 edge cases: blocked east wing, collapsed corridor with trapped agents, over-capacity nearest exit).
 
-### What This System Does
-- **4 Distinct Course AI Topics Integrated:** Agents/PEAS, Informed & Uninformed Search (BFS/UCS/Greedy/A*), Constraint Satisfaction (Custom Backtracking + MRV + LCV + Forward Checking + AC-3), and Probabilistic Reasoning (Bayesian Belief Updates) + MDPs (Value Iteration).
-- **4 Offline Exploration Tools Beyond Class:** **NetworkX**, **SimPy**, **Google OR-Tools (CP-SAT)**, and **Streamlit + Plotly** — each with documented use and limitations.
-- **5 Comparable Planners:** `shortest_path_baseline` vs `astar_dynamic`, `csp_astar`, `bayesian_mdp`, and `hybrid_full`.
-- **5 Validated Campus Scenarios (including 3 Edge Cases):** UMT Main Campus (26 nodes, 35 edges, 48 agents), Science Complex Rush (56 agents, narrow stairs), All East Wing Approaches Blocked, Collapsed Corridor / Trapped Agents, and Over-Capacity Nearest Exit.
-- **Interactive Live Viva UI:** Inject live corridor blockages/fires, tune capacity/uncertainty/sensor-noise sliders, scrub tick-by-tick agent movement on a Plotly campus map, compare all 5 planners live, and inspect Search/CSP/Bayesian/MDP/SimPy internals.
+### Interactive Interfaces & Tooling
+- **5-Tab Streamlit + Plotly Web UI (`streamlit_app.py` / `ui/app.py`):**
+  1. **🗺️ Animated Map & Rules:** Native Plotly Play/Pause animation + frame scrubber, Danger & Congestion Heatmaps, Plain-English Briefing, and "Explain This Route" inspector.
+  2. **🏁 Side-by-Side Planner Race:** Run `shortest_path_baseline` vs `hybrid_full` (or any pair) on the exact same seed & fire spread with synchronized playback and live metric deltas.
+  3. **📊 Benchmark & Export:** Live 5-planner comparison charts + one-click **HTML, Markdown, CSV, and JSON** report downloads.
+  4. **🧠 AI Inspector:** Live BFS/UCS/Greedy/A* table, Custom CSP vs OR-Tools CP-SAT comparison, MDP Bellman convergence curve, Bayesian posteriors, and SimPy continuous-time queue check.
+  5. **🛠️ Scenario Editor:** Upload or edit scenario JSON, adjust exit capacities, add heterogeneous agent groups, validate Pydantic/A* admissibility live, apply directly to the simulator, or download JSON.
+  - Plus **🎬 One-Click Viva Demo Mode Presets** in the sidebar!
+- **Rich Click CLI (`a03-evac`):** `validate`, `run`, `explain`, `report`, `evaluate`, `search-compare`, `csp-compare`, `simpy-run`.
 
 ---
 
@@ -28,140 +37,94 @@ During a campus emergency (fire, chemical spill, structural collapse), naive sho
 
 ```mermaid
 flowchart LR
-    A[Scenario JSON<br/>data/scenarios/*.json] --> B[Pydantic Validator<br/>models.py]
+    A[Scenario JSON<br/>data/scenarios/*.json<br/>or In-App Editor] --> B[Pydantic Validator<br/>models.py]
     B --> C[NetworkX CampusGraph<br/>campus.py]
+    C --> H1[Dynamic Fire/Smoke Spread<br/>hazard.py]
     C --> D[Bayesian Belief Tracker<br/>belief.py]
+    D --> R[Forward-Chaining Rules<br/>rules.py]
     C --> E[CSP Exit Allocation<br/>csp.py & csp_ortools.py]
-    D --> F[Dynamic A* & MDP Policy<br/>search.py & mdp.py]
+    R --> F[Dynamic A* & MDP Policy<br/>search.py & mdp.py]
     E --> F
     F --> G[Multi-Agent Simulator<br/>simulator.py]
+    H1 --> G
     C --> H[SimPy Queue Engine<br/>simpy_engine.py]
-    G --> I[Evaluation Harness<br/>evaluation.py]
+    G --> N[Briefing Narrator<br/>narrator.py]
+    G --> REP[HTML/MD/CSV/JSON Reports<br/>reporting.py]
     G --> J[Rich CLI<br/>cli.py]
-    G --> K[Streamlit + Plotly UI<br/>ui/app.py]
-    I --> J
-    H --> J
-    H --> K
+    G --> K[Streamlit + Plotly UI<br/>streamlit_app.py]
 ```
 
-See [FLOW.md](FLOW.md) for the complete tick-by-tick data flow and sequence diagram.
+See [FLOW.md](FLOW.md) for the complete tick-by-tick sequence diagram.
 
 ---
 
-## 3. Course-Topic Alignment (4 Distinct Topics)
+## 3. Course-Topic Alignment
 
-| Course Topic | Role in System | Implementation Location | Evidence of Correct Behavior |
+| Course Topic | Role in System | Implementation Location | Verification Evidence |
 |---|---|---|---|
-| **1. Agents & Environments / PEAS** | Multi-agent evacuees with explicit PEAS spec, local perception, belief queries, transit/queue state, and replanning actions. | `src/a03_evacuation/agents.py` (`PEAS_SPECIFICATION`, `EvacueeAgent`) | Documented PEAS model; multi-agent invariants verified in `tests/test_simulator_and_simpy.py`. |
-| **2. Uninformed & Informed Search** | BFS, UCS (Dijkstra), Greedy Best-First, and A* with strictly admissible & consistent heuristic `h(n) = min_exit(Euclidean / max_speed)` plus dynamic risk/congestion edge costs. | `src/a03_evacuation/search.py` | `tests/test_search.py` proves admissibility & consistency on every edge and exact optimality match vs UCS and NetworkX Dijkstra, with 27.8% fewer expansions than UCS on `AI_LAB -> EXIT_S`. |
-| **3. Constraint Satisfaction (CSP)** | Capacity-aware assignment of evacuees to reachable exits + staggered departure slots using Backtracking, MRV, LCV, Forward Checking, and AC-3 propagation. | `src/a03_evacuation/csp.py` (and OR-Tools comparison in `csp_ortools.py`) | `tests/test_csp.py` verifies 0 capacity violations on `edge_over_capacity` (36 agents -> 10/16/10) and graceful relaxation when over-constrained. |
-| **4. Probabilistic Reasoning & MDPs** | Bayesian posterior belief updates `P(blocked | obs)` from noisy sensors + spatial hazard spread; Finite MDP Value Iteration computing optimal stochastic routing policy `pi*(s)`. | `src/a03_evacuation/belief.py`, `src/a03_evacuation/mdp.py` | `tests/test_belief_and_mdp.py` verifies exact Bayes' rule math, MDP Bellman convergence in 11 iterations (`delta = 2.45e-05`), and avoidance of risky corridors; 0.0 hazard exposures in `edge_east_wing_blocked`. |
+| **1. Agents & Environments / PEAS** | Heterogeneous multi-agent evacuees (standard, mobility-impaired, slow walker, 2-hop fire warden) with explicit PEAS spec. | `src/a03_evacuation/agents.py` | `tests/test_rules_spread_and_reports.py`, `tests/test_simulator_and_simpy.py` |
+| **2. Uninformed & Informed Search** | BFS, UCS, Greedy, and admissible/consistent A* (`Euclidean / max_speed`) + dynamic risk/congestion edge cost. | `src/a03_evacuation/search.py` | `tests/test_search.py` (optimality vs UCS & NetworkX Dijkstra; -27.8% nodes vs UCS) |
+| **3. Constraint Satisfaction (CSP)** | Capacity-aware exit & departure-slot assignment via Backtracking + MRV + LCV + Forward Checking + AC-3, compared with OR-Tools CP-SAT. | `src/a03_evacuation/csp.py`, `csp_ortools.py` | `tests/test_csp.py` (0 capacity violations on `edge_over_capacity`) |
+| **4. Probabilistic Reasoning & MDPs** | Symmetric Bayesian edge-belief tracker over noisy sensors + Finite MDP Value Iteration policy. | `src/a03_evacuation/belief.py`, `mdp.py` | `tests/test_belief_and_mdp.py` (exact Bayes math; MDP converges in 11 iters, 0.52ms) |
+| **5. Logic & Knowledge Representation** | Forward-chaining Horn-clause safety rules (no elevators in fire, wheelchair no stairs, closed exits, warden 2-hop sweep) + route explanations. | `src/a03_evacuation/rules.py` | `tests/test_rules_spread_and_reports.py` (100% accessibility compliance) |
+| **6. Language Models as Components (Optional)** | Local offline Ollama narrator converting verified metrics & rules into plain-English briefings with automatic deterministic fallback. | `src/a03_evacuation/narrator.py` | `tests/test_rules_spread_and_reports.py` (passes 100% offline without Ollama) |
 
 ---
 
 ## 4. Independent Exploration Tools & Limitations
 
-| Tool | How It Is Used | Documented Limitations |
+| Tool | Use in Project | Documented Limitations |
 |---|---|---|
-| **NetworkX 3.7** | Campus topology storage, active subgraph filtering, reachability checks, Dijkstra optimality cross-check, and edge betweenness centrality bottleneck detection (`campus.py`). | Pure-Python graph operations do not scale to million-node maps; no built-in time-varying edge capacity queues. |
-| **SimPy 4.1.2** | Continuous-time discrete-event simulation modeling every corridor and exit as a finite-capacity `simpy.Resource` with stochastic travel durations (`simpy_engine.py`). | Processes follow precomputed paths without mid-corridor dynamic belief replanning (handled in our custom discrete-time simulator). |
-| **Google OR-Tools 9.15 (CP-SAT)** | Industrial integer/constraint solver optimizing exit allocation with soft overflow penalties and load balancing, benchmarked against our custom AC-3/Backtracking CSP (`csp_ortools.py`). | Higher fixed startup overhead (~11ms vs ~0.7ms for custom CSP on small 36-agent instances) and requires integer-scaled costs. |
-| **Streamlit 1.69 + Plotly 7.3** | Interactive offline web dashboard for live fire/blockage injection, parameter tuning, tick playback, and algorithm inspection (`ui/app.py`). | Re-executes Python script on widget interaction (mitigated via caching and fast <25ms simulation runs); not intended for high-FPS 3D crowd rendering. |
+| **NetworkX** | Campus graph, active subgraph filtering, reachability, Dijkstra check, betweenness bottlenecks. | Pure-Python overhead on huge graphs; no native time-varying capacity queues. |
+| **SimPy 4.1.2** | Continuous-time discrete-event corridor/exit `Resource` queue simulator. | Evaluates precomputed paths without mid-corridor dynamic belief replanning. |
+| **Google OR-Tools 9.15 (CP-SAT)** | Optimal integer/constraint solver with soft overflow penalties and minimax load balance. | ~11ms fixed startup overhead vs ~0.7ms for custom CSP on small 36-agent instances. |
+| **Streamlit 1.69 + Plotly 7.3** | Animated Play/Pause playback, heatmaps, Planner Race, Scenario Editor, report downloads. | Full script rerun per widget interaction (mitigated by <25ms core runs); 2D graph view rather than 3D physics. |
 
 ---
 
-## 5. Installation & Offline Execution
+## 5. Quick Start (Windows, Linux/macOS & Streamlit Community Cloud)
 
-Requires **Python 3.11+** (tested on Python 3.13). Runs **100% offline** once dependencies are installed; **zero paid API keys** required.
+### Windows 10 / 11 (One-Click — Beginner Guide in [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md))
+1. Install **Python 3.12** from python.org (tick **"Add python.exe to PATH"**).
+2. Double-click **`setup_windows.bat`** (one-time wheel download; verified prebuilt Windows wheels for Python 3.11, 3.12, and 3.13).
+3. Double-click **`run_tests.bat`** to verify all 26 tests pass.
+4. Double-click **`run_app.bat`** to launch the interactive web UI at `http://localhost:8501` (runs 100% offline).
 
-### Linux / macOS (using `uv` — recommended)
+### Linux / macOS
 ```bash
-cd a03-evacuation
-uv venv .venv
-source .venv/bin/activate
-uv pip install -r requirements.txt
-uv pip install -e . --no-deps
+./setup.sh
+.venv/bin/pytest -v
+./run_app.sh
 ```
 
-### Linux / macOS (using standard `python3 -m venv`)
-```bash
-cd a03-evacuation
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -e . --no-deps
-```
+### Deploy Free on Streamlit Community Cloud
+1. Push this repository to GitHub.
+2. Go to `https://share.streamlit.io` -> **New app**.
+3. Select your repository, branch `main`, and Main file path: **`streamlit_app.py`**.
+4. Click **Deploy** (uses `.python-version` = `3.12` and pinned `requirements.txt`, zero secrets required).
 
-### Windows (PowerShell)
-```powershell
-cd a03-evacuation
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pip install -e . --no-deps
-```
-
-### Running the CLI
+### CLI Reference
 ```bash
-# Validate all 5 campus scenarios and show NetworkX bottlenecks
 a03-evac validate
-
-# Run a single scenario with a specific planner and optional manual blockage
-a03-evac run --scenario umt_main_campus --planner hybrid_full --seed 42
-a03-evac run --scenario umt_main_campus --planner hybrid_full --block E_E_EXIT --block E_Q_E
-
-# Run 5-seed Monte Carlo evaluation comparing all 5 planners vs baseline
+a03-evac run --scenario umt_main_campus --planner hybrid_full --dynamic-spread --seed 42
+a03-evac explain --scenario umt_main_campus --planner hybrid_full --seed 42
+a03-evac report --scenario umt_main_campus --format html --output report.html
 a03-evac evaluate --all --seeds 5
-
-# Compare Search algorithms (BFS, UCS, Greedy, A*)
 a03-evac search-compare --scenario umt_main_campus --start AI_LAB --goal EXIT_S
-
-# Compare Custom AC-3 CSP vs OR-Tools CP-SAT
 a03-evac csp-compare --scenario edge_over_capacity
-
-# Run SimPy continuous-time corridor queue comparison
 a03-evac simpy-run --scenario edge_over_capacity --seed 42
-```
-
-### Running the Interactive Streamlit Web UI (Live Viva / Demo)
-```bash
-streamlit run src/a03_evacuation/ui/app.py
-```
-Then open `http://localhost:8501` in your browser.
-
-### Running the Test Suite
-```bash
-pytest -v
 ```
 
 ---
 
 ## 6. Actual Evaluation Results (5-Seed Monte Carlo, Seeds 42–46)
 
-All numbers below were produced directly by `a03-evac evaluate --all --seeds 5`. Full tables and analysis are in [docs/EVALUATION.md](docs/EVALUATION.md).
+Full tables across all 5 scenarios are in [docs/EVALUATION.md](docs/EVALUATION.md).
 
-### Key Stress Scenario 1: `edge_east_wing_blocked` (All East Exit Approaches Blocked)
-| Planner | Evac % | Makespan (s) | Avg Travel (s) | Congestion Waits | Exit Cap Violations | Hazard Exposures | Replans | Runtime (ms) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `shortest_path_baseline` | 100.0% | 249.0 ± 8.0 | 154.3 | 310.2 | 14.8 | 155.6 | 41.6 | 2.87 |
-| `astar_dynamic` | 100.0% | 134.0 ± 6.6 | 98.2 | 108.6 | 9.2 | 38.0 | 77.6 | 3.24 |
-| `csp_astar` | 100.0% | **126.0 ± 8.6** | 91.5 | **78.8** | 8.2 | 17.0 | 52.2 | 4.55 |
-| `bayesian_mdp` | 100.0% | 133.0 ± 4.0 | 91.5 | 109.8 | 8.0 | **0.0** | 62.2 | 14.16 |
-| `hybrid_full` | 100.0% | 131.0 ± 4.9 | **89.6** | 101.4 | **5.6** | **0.0** | 57.4 | 16.80 |
-
-- **Result:** `hybrid_full` reduces makespan by **47.4%**, average travel time by **41.9%**, congestion waits by **67.3%**, capacity violations by **62.2%**, and hazard exposures by **100%** (155.6 → 0.0).
-
-### Key Stress Scenario 2: `edge_over_capacity` (36 Agents Above a Cap-10 Nearest Exit)
-| Planner | Evac % | Makespan (s) | Avg Travel (s) | Congestion Waits | Exit Cap Violations | Runtime (ms) |
-|---|---:|---:|---:|---:|---:|---:|
-| `shortest_path_baseline` | 72.8% | 400.0 ± 0.0 | 213.8 | 1718.4 | 16.2 | 0.18 |
-| `csp_astar` | **100.0%** | 235.0 ± 7.1 | 135.8 | 461.8 | **0.0** | 1.33 |
-| `hybrid_full` | **100.0%** | **210.0 ± 8.4** | **131.9** | **429.8** | **0.0** | 9.54 |
-
-- **SimPy Continuous-Time Verification (`edge_over_capacity`, seed=42):** `csp_balanced` cuts makespan from **593.7s → 219.3s (-63.1%)** and average queue wait from **272.8s → 66.8s (-75.5%)**.
-
-### Edge Case 3: `edge_disconnected_trapped` (Collapsed Basement Stairwell)
-- All 5 planners cleanly evacuate all **10/10 reachable agents (62.5%)** in **83–84s** and gracefully report the **6 isolated Basement Lab agents** as `trapped` with zero crashes.
+- **`edge_east_wing_blocked`:** `hybrid_full` cuts makespan **249.0s → 131.0s (-47.4%)**, waits **310.2 → 101.4 (-67.3%)**, capacity violations **14.8 → 5.6 (-62.2%)**, and hazard exposures **155.6 → 0.0 (-100%)**.
+- **`edge_over_capacity`:** `hybrid_full` raises evacuation **72.8% → 100.0%**, cuts makespan **400.0s → 210.0s (-47.5%)**, waits **1718.4 → 429.8 (-75.0%)**, and capacity violations **16.2 → 0.0 (-100%)**. SimPy continuous-time queue verification cuts makespan **593.7s → 219.3s (-63.1%)** and avg queue wait **272.8s → 66.8s (-75.5%)**.
+- **`umt_main_campus` (Heterogeneous + Elevator Lockout):** `hybrid_full` evacuates **100%** with **0.0 hazard exposures**, **100% accessibility compliance**, and lowest congestion waits (**75.0** vs 84.2 baseline).
+- **`edge_disconnected_trapped`:** All 5 planners evacuate **10/10 reachable agents** and cleanly mark **6 isolated Basement Lab agents** as `trapped`.
 
 ---
 
@@ -169,22 +132,8 @@ All numbers below were produced directly by `a03-evac evaluate --all --seeds 5`.
 
 | Member | Student ID | Primary Component Ownership |
 |---|---|---|
-| **Malik Umar Awan** | `F2024376083` | System Architecture, Campus Graph & Scenario Modeling (`models.py`, `campus.py`, `data/scenarios/`), Informed/Uninformed Search (`search.py`), CLI & Streamlit Web UI (`cli.py`, `ui/app.py`). |
-| **Khizar Rehman** | `F2024376070` | Constraint Satisfaction & Optimization (`csp.py`, `csp_ortools.py`), SimPy Discrete-Event Queue Engine (`simpy_engine.py`), Capacity & Congestion Benchmarking. |
-| **Muhammad Abdullah** | `F2024376099` | Agents/PEAS (`agents.py`), Bayesian Belief Tracker (`belief.py`), MDP Value Iteration (`mdp.py`), Multi-Agent Simulator & Test Suite (`simulator.py`, `evaluation.py`, `tests/`). |
+| **Malik Umar Awan** | `F2024376083` | Architecture, Campus Graph & Scenarios (`models.py`, `campus.py`), Search (`search.py`), CLI (`cli.py`), Animated 5-Tab Streamlit UI & Scenario Editor (`ui/app.py`, `streamlit_app.py`), Windows Setup. |
+| **Khizar Rehman** | `F2024376070` | Custom AC-3/Backtracking CSP (`csp.py`), OR-Tools CP-SAT (`csp_ortools.py`), SimPy Queue Engine (`simpy_engine.py`), Report Export (`reporting.py`), Benchmarks (`docs/EVALUATION.md`). |
+| **Muhammad Abdullah** | `F2024376099` | Heterogeneous PEAS Agents (`agents.py`), Forward-Chaining Safety Rules (`rules.py`), Probabilistic Fire Spread (`hazard.py`), Bayesian Beliefs (`belief.py`), MDP Value Iteration (`mdp.py`), Offline Narrator (`narrator.py`), Simulator & Tests (`simulator.py`, `tests/`). |
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for detailed individual responsibilities and the GitHub workflow for pushing individual member commits (at least 20 meaningful commits across all three accounts as required by Section 06 of the CCP brief).
-
----
-
-## 8. Repository Documentation Index
-
-- [AGENTS.md](AGENTS.md) — AI coding agent & contributor guidelines, repo layout, offline constraints
-- [DECISIONS.md](DECISIONS.md) — Architectural Decision Records (ADRs) & trade-offs
-- [FLOW.md](FLOW.md) — End-to-end system workflow & data-flow diagrams
-- [AI_USAGE.md](AI_USAGE.md) — Plan / Explore / Build / Verify / Reflect AI-assisted development log
-- [CONTRIBUTING.md](CONTRIBUTING.md) — Individual member roles & GitHub commit workflow
-- [REFLECTION.md](REFLECTION.md) — Challenges, limitations, lessons learned, and future work
-- [docs/SPEC.md](docs/SPEC.md) — Formal problem specification, I/O contracts, and acceptance tests
-- [docs/EVALUATION.md](docs/EVALUATION.md) — Full 5-scenario benchmark results & analysis
-- [docs/VIVA_PREP.md](docs/VIVA_PREP.md) — Viva defense guide, math cheat sheet, and likely Q&A
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the GitHub contribution workflow.

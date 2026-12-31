@@ -1,33 +1,28 @@
 # DECISIONS.md — Architectural & Technical Decisions (ADRs)
 
-This document records the major engineering decisions made during the design and implementation of Project A03, the alternatives considered, and the trade-offs accepted.
-
----
-
-## ADR-01: Classical Multi-Paradigm AI Core (4 Course Topics)
-- **Decision:** Combine four distinct course topics — **Agents/PEAS**, **Informed/Uninformed Search (A*)**, **CSP (Backtracking + MRV + LCV + FC + AC-3)**, and **Probabilistic Reasoning (Bayesian Belief Updates) + MDPs (Value Iteration)** — rather than relying on a single algorithm or an ML/LLM model.
-- **Alternatives Considered:** (a) Pure A* variants only (rejected: the brief explicitly states multiple variants of one search technique do not count as three topics); (b) Reinforcement Learning / Q-learning (rejected: requires training episodes, less interpretable in a live viva, and slower to adapt to sudden novel blockages than online Bayesian + CSP + A*/MDP).
-- **Trade-off:** Higher integration complexity across modules, mitigated by clean interfaces (`CampusGraph`, `EdgeCostFn`, `CSPAllocationResult`, `MDPResult`).
+## ADR-01: Classical Multi-Paradigm AI Core (5 Core Topics + 1 Optional Local LLM Component)
+- **Decision:** Combine **Agents/PEAS**, **Search (BFS/UCS/Greedy/A*)**, **CSP (AC-3/Backtracking + OR-Tools)**, **Probabilistic Reasoning (Bayes) + MDPs (Value Iteration)**, and **Logic & Knowledge Representation (Forward-Chaining Safety Rules)**, with an optional offline **Ollama Narrator** that degrades cleanly to templates.
+- **Trade-off:** Higher modular surface area, kept clean via decoupled pure-Python modules and 26 automated tests.
 
 ## ADR-02: Custom AC-3/Backtracking CSP + OR-Tools CP-SAT Comparison
-- **Decision:** Implement our own CSP solver from scratch (`csp.py`) with MRV, LCV, Forward Checking, and AC-3 capacity propagation, AND integrate **Google OR-Tools CP-SAT** (`csp_ortools.py`) as an independent exploration tool.
-- **Why:** Building the custom solver proves mastery of course CSP mechanics (and allows step-by-step explanation in the viva), while OR-Tools CP-SAT provides an industrial-grade integer optimization benchmark with soft overflow variables and minimax exit load balancing.
-- **Trade-off:** OR-Tools adds a heavier binary wheel dependency and ~11ms fixed startup overhead on small graphs, whereas our custom CSP solves 36-agent `edge_over_capacity` in ~0.7ms. On larger or tighter instances, CP-SAT guarantees global optimality.
+- **Decision:** Implement a custom CSP solver from scratch (`csp.py`) AND benchmark against Google OR-Tools CP-SAT (`csp_ortools.py`).
+- **Trade-off:** OR-Tools has ~11ms startup overhead vs ~0.7ms custom CSP on 36-agent instances, but guarantees global optimality with soft overflow variables on harder instances.
 
-## ADR-03: Dual Simulation Engines — Custom Discrete-Time + SimPy Continuous-Time
-- **Decision:** Build a custom tick-based multi-agent simulator (`simulator.py`) for live dynamic replanning, sensor belief updates, and step-by-step UI playback, alongside a **SimPy** discrete-event engine (`simpy_engine.py`) modeling corridors as `simpy.Resource` queues.
-- **Alternatives Considered:** Pure SimPy for everything (rejected because mid-corridor dynamic belief updates and synchronized tick-by-tick visual snapshots are cleaner in a discrete-time loop).
-- **Trade-off:** SimPy evaluates fixed planned routes in continuous time without mid-route replanning, making it an ideal independent verification of corridor queuing gains (-75.5% avg queue wait on `edge_over_capacity`) rather than a replacement for the dynamic engine.
+## ADR-03: Dual Simulation Engines (Custom Discrete-Time + SimPy Continuous-Time)
+- **Decision:** Use a tick-based simulator (`simulator.py`) for live sensor sweeps, probabilistic fire spread, and animated playback, plus SimPy (`simpy_engine.py`) for continuous-time `Resource` queue verification.
 
 ## ADR-04: Symmetric Bayesian Belief Updates over Noisy Sensors
-- **Decision:** Update `P(blocked_e | Z_t)` on **every** sensor tick using exact Bayes' rule for both positive alarms (`Z=1`) and clear readings (`Z=0`), combined with direct local visual confirmation and spatial hazard-spread prior drift.
-- **Bug Caught During Verification:** An initial version only applied clear-reading updates when `P(blocked) > 0.15`, which caused occasional false-positive drift and high makespan variance (`323±91s` on `science_complex_rush`). Switching to symmetric Bayes updates on every tick cut `hybrid_full` makespan on `edge_east_wing_blocked` from `167±28s` down to `131±4.9s` and on `edge_over_capacity` from `221s` to `210s` with `0.0` capacity violations.
-- **Trade-off:** Under very high false-positive rates, a single transient alarm can still briefly raise risk penalty on a clean edge (observed as a minor ~8s makespan trade-off on `umt_main_campus`).
+- **Decision:** Apply Bayes' rule symmetrically on both positive alarms and clear readings every tick.
+- **Why:** Fixed false-positive drift caught during initial 5-seed benchmarking, cutting `edge_east_wing_blocked` makespan from 167s → 131s.
 
-## ADR-05: Strict Admissibility Enforcement in Scenario Schema
-- **Decision:** Enforce `edge.base_travel_time >= euclidean(u, v) / max_speed_mps` inside Pydantic's `ScenarioSpec` validator (`models.py`).
-- **Why:** Guarantees mathematically that A*'s Euclidean/max_speed heuristic `h(n)` is both admissible and consistent on every valid scenario, preventing silent suboptimality bugs.
+## ADR-05: Forward-Chaining Safety Rule Layer for Heterogeneous Accessibility
+- **Decision:** Separate hard emergency safety & accessibility rules (`rules.py`) from numerical search/MDP costs, emitting explicit `FiredRule` and `RouteExplanation` traces.
+- **Why:** Guarantees 100% hard compliance (wheelchair users never touch stairs; elevators locked out in fire) AND gives examiners transparent, human-readable explanations ("Explain This Route") during the viva.
 
-## ADR-06: CLI + Interactive Streamlit/Plotly UI, 100% Offline
-- **Decision:** Provide both a scriptable **Rich Click CLI** (for reproducible multi-seed benchmarking and grading) and an **interactive Streamlit + Plotly Web UI** (for live viva demos with real-time fire/blockage injection and algorithm inspection), with zero external API keys or internet requirements.
-- **Trade-off:** Streamlit reruns the Python script on widget interaction; because our simulations run in 1–25ms, live interaction remains instantaneous offline.
+## ADR-06: Probabilistic Fire/Smoke Spread Model
+- **Decision:** Add an optional seeded `DynamicHazardModel` (`hazard.py`) on top of deterministic scheduled events, with reduced spread probability on outdoor walkways vs indoor corridors.
+- **Why:** Demonstrates live adaptive replanning under non-stationary hazards while keeping base benchmarks deterministic and reproducible when disabled.
+
+## ADR-07: Cross-Platform Windows Wheels (Python 3.11–3.13) & Streamlit Community Cloud
+- **Decision:** Pin `requirements.txt` with Python-version markers (`numpy==2.6.0` / `networkx==3.7` on >=3.12; `numpy==2.2.6` / `networkx==3.4.2` on 3.11), add root `streamlit_app.py` + `.python-version`, and provide one-click `.bat` / `.sh` scripts.
+- **Why:** PyPI check revealed `numpy 2.6.0` and `networkx 3.7` require Python >=3.12; markers guarantee prebuilt `win_amd64` wheels across Python 3.11, 3.12, and 3.13 with zero C++ compiler requirements on Windows.
