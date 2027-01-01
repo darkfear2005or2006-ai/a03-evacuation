@@ -55,3 +55,26 @@ def test_streamlit_ui_all_tabs_demo_mode_heatmap_and_editor() -> None:
     assert not at.exception
     at.button[1].click().run()
     assert not at.exception
+
+
+def test_streamlit_editor_applies_quick_edits_immediately() -> None:
+    import json
+
+    app_path = Path(__file__).resolve().parents[1] / "streamlit_app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=45).run()
+    at.number_input(key="ed_cap_EXIT_N").set_value(5).run()
+    at.number_input(key="ed_grp_cnt").set_value(2).run()
+    edited = json.loads(at.text_area(key="scenario_json_editor").value)
+    assert next(n for n in edited["nodes"] if n["id"] == "EXIT_N")["exit_capacity"] == 5
+    assert sum(g["count"] for g in edited["agent_groups"]) == 50
+
+    next(b for b in at.button if "Apply to Live" in b.label).click().run()
+    assert not at.exception
+    assert "[Custom Edited Scenario]" in at.sidebar.selectbox[1].options
+    assert json.loads(at.session_state["custom_scenario_json"]) == edited
+    at.sidebar.selectbox[1].select("[Custom Edited Scenario]").run()
+    assert not at.exception
+    assert at.metric[0].value == "50/50"
+
+    at.sidebar.selectbox[1].select("library_night_drill").run()
+    assert json.loads(at.text_area(key="scenario_json_editor").value)["name"] == "library_night_drill"

@@ -753,51 +753,109 @@ def main() -> None:
         uploaded = st.file_uploader("Upload a Scenario JSON file (optional)", type=["json"])
         if uploaded is not None:
             raw_json_str = uploaded.read().decode("utf-8")
+            editor_source = ("upload", raw_json_str)
         else:
             raw_json_str = json.dumps(sc.model_dump(), indent=2)
+            editor_source = ("scenario", scenario_choice)
 
         base_dict = json.loads(raw_json_str)
+        if (
+            st.session_state.get("_scenario_editor_source") != editor_source
+            or "scenario_json_editor" not in st.session_state
+        ):
+            st.session_state["scenario_json_editor"] = raw_json_str
+            for reset_key in list(st.session_state.keys()):
+                if reset_key.startswith("ed_cap_") or reset_key in {
+                    "ed_grp_name", "ed_grp_node", "ed_grp_cnt", "ed_grp_role"
+                }:
+                    del st.session_state[reset_key]
+            st.session_state["_scenario_editor_source"] = editor_source
+            st.session_state["_scenario_editor_quick"] = {
+                "caps": {n["id"]: int(n["exit_capacity"]) for n in base_dict["nodes"] if n["node_type"] == "exit"},
+                "group": None,
+            }
+
         st.markdown("**Quick Edit: Exit Capacities**")
         exit_nodes = [n for n in base_dict["nodes"] if n["node_type"] == "exit"]
         ex_cols = st.columns(max(1, len(exit_nodes)))
+        caps = {}
+        previous_quick = st.session_state["_scenario_editor_quick"]
         for idx, enode in enumerate(exit_nodes):
-            enode["exit_capacity"] = int(
+            caps[enode["id"]] = int(
                 ex_cols[idx].number_input(
                     f"{enode['id']} cap",
                     min_value=1,
                     max_value=200,
-                    value=int(enode["exit_capacity"]),
+                    value=int(previous_quick["caps"][enode["id"]]),
                     key=f"ed_cap_{enode['id']}",
                 )
             )
 
         st.markdown("**Quick Edit: Add an Agent Group**")
         ag1, ag2, ag3, ag4 = st.columns(4)
-        new_grp_name = ag1.text_input("Group Name", value="Extra_Group")
+        new_grp_name = ag1.text_input("Group Name", value="Extra_Group", key="ed_grp_name")
         new_grp_node = ag2.selectbox("Start Node", [n["id"] for n in base_dict["nodes"] if n["node_type"] != "exit"], key="ed_grp_node")
         new_grp_count = int(ag3.number_input("Count (0 = don't add)", min_value=0, max_value=50, value=0, key="ed_grp_cnt"))
         new_grp_role = ag4.selectbox("Role", ["standard", "mobility_impaired", "slow_walker", "fire_warden"], key="ed_grp_role")
+        new_group = None
         if new_grp_count > 0:
-            base_dict["agent_groups"].append(
-                {
-                    "group_name": new_grp_name,
-                    "start_node": new_grp_node,
-                    "count": new_grp_count,
-                    "speed_factor": 1.0,
-                    "role": new_grp_role,
+            new_group = {
+                "group_name": new_grp_name,
+                "start_node": new_grp_node,
+                "count": new_grp_count,
+                "speed_factor": 1.0,
+                "role": new_grp_role,
+            }
+
+        current_quick = {"caps": caps, "group": new_group}
+        if current_quick != previous_quick:
+            try:
+                editor_data = json.loads(st.session_state["scenario_json_editor"])
+                changed_caps = {
+                    key: value for key, value in caps.items()
+                    if value != previous_quick["caps"].get(key)
                 }
-            )
+                found_exits = set()
+                for node in editor_data["nodes"]:
+                    if node.get("node_type") == "exit" and node.get("id") in changed_caps:
+                        node["exit_capacity"] = changed_caps[node["id"]]
+                        found_exits.add(node["id"])
+                if found_exits != set(changed_caps):
+                    raise ValueError("The edited exit is missing from the scenario JSON.")
+                if new_group != previous_quick["group"]:
+                    groups = editor_data["agent_groups"]
+                    if previous_quick["group"] is not None:
+                        matches = [
+                            i for i, group in enumerate(groups)
+                            if group == previous_quick["group"]
+                        ]
+                        if not matches:
+                            raise ValueError("The added group was changed directly in the scenario JSON.")
+                        groups.pop(matches[-1])
+                    if new_group is not None:
+                        groups.append(new_group)
+                st.session_state["scenario_json_editor"] = json.dumps(editor_data, indent=2)
+                st.session_state["_scenario_editor_quick"] = current_quick
+                st.session_state.pop("_scenario_editor_sync_error", None)
+            except (ValueError, TypeError, KeyError, AttributeError) as exc:
+                st.session_state["_scenario_editor_sync_error"] = (
+                    f"Quick edit could not update the scenario JSON: {exc}"
+                )
 
         edited_text = st.text_area(
             "Scenario JSON (full editable specification)",
-            value=json.dumps(base_dict, indent=2),
             height=300,
             key="scenario_json_editor",
         )
+        sync_error = st.session_state.get("_scenario_editor_sync_error")
+        if sync_error:
+            st.error(sync_error + " Correct the JSON or change the quick edit again before applying.")
 
         eb1, eb2, eb3 = st.columns(3)
         if eb1.button("✅ Validate Scenario JSON"):
             try:
+                if sync_error:
+                    raise ValueError(sync_error)
                 validated = ScenarioSpec.model_validate(json.loads(edited_text))
                 cg_v = CampusGraph(validated)
                 st.success(
@@ -810,11 +868,19 @@ def main() -> None:
 
         if eb2.button("🚀 Apply to Live Simulator"):
             try:
-                ScenarioSpec.model_validate(json.loads(edited_text))
+                if sync_error:
+                    raise ValueError(sync_error)
+                validated = ScenarioSpec.model_validate(json.loads(edited_text))
+                CampusGraph(validated)
                 st.session_state["custom_scenario_json"] = edited_text
-                st.success("Applied! Select '[Custom Edited Scenario]' in the sidebar to run it across all tabs.")
+                st.session_state["_scenario_editor_applied"] = True
             except (ValidationError, ValueError, json.JSONDecodeError) as exc:
-                st.error(f"Cannot apply invalid scenario: {exc}")
+                st.error(f"Validation failed: {exc}")
+            else:
+                st.rerun()
+
+        if st.session_state.get("_scenario_editor_applied"):
+            st.success("Applied! Select '[Custom Edited Scenario]' in the sidebar to run it across all tabs.")
 
         eb3.download_button(
             "💾 Download Scenario JSON",
