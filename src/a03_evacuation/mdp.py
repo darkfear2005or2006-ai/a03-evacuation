@@ -1,4 +1,4 @@
- """Course Topic 4b: Markov Decision Processes (MDP) — Value Iteration for Stochastic Routing.
+"""Course Topic 4b: Markov Decision Processes (MDP) — Value Iteration for Stochastic Routing.
 
 Formulates campus evacuation under uncertain travel times and probabilistic blockages as a finite MDP:
 - States S: campus nodes
