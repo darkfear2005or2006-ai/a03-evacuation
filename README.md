@@ -2,6 +2,8 @@
 
 **Live demo:** [a03-evacuation.streamlit.app](https://a03-evacuation.streamlit.app) (runs in the browser, nothing to install)
 
+**Demo Video:** [A03 demo video with narration](https://drive.google.com/file/d/1KNQQp1zEFdPn7_YuI3H8w5fNsNM8UBAq/view?usp=drivesdk)
+
 | | |
 |---|---|
 | **University** | University of Management and Technology (UMT), Lahore — School of Artificial Intelligence |
